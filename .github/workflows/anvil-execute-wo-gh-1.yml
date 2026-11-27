@@ -40,7 +40,7 @@ jobs:
     timeout-minutes: 240
     env:
       ANTHROPIC_BASE_URL: https://gateway.ai.cloudflare.com/v1/693ae9c587f1f2c34328bb47447366b0/arananet-ai-gateway/anthropic
-      ANTHROPIC_API_KEY: "cf-aig"
+      ANTHROPIC_API_KEY: ${{ secrets.CF_AIG_TOKEN }}
       ANTHROPIC_CUSTOM_HEADERS: "cf-aig-authorization: Bearer ${{ secrets.CF_AIG_TOKEN }}"
       CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1"
     steps:
