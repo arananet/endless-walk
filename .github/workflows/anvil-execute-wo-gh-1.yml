@@ -1,0 +1,195 @@
+name: anvil-execute-wo-gh-1
+
+# Execute mode run of the ANVIL line for one known work order (issue 1,
+# Punch Rider Cloud Pass ride feel, wo-gh-1). Mirrors the proven
+# ascii-aurora wo-gh-1 shape: the factory is checked out at .anvil-factory,
+# pinned to the fixed spine 13244db35475b9a19dbd041bc69cf6487d806a45, as the
+# runner spine only, while the stations execute from this project's root
+# through this project's own tools/dispatch_station.py. The filing commit
+# declares protected_paths in anvil.json (only anvil.json itself), so the
+# checks gate treats the authorised tests/ surface as a normal write surface.
+#
+# Routing is Anthropic-only per factory decision 0012: every station runs
+# claude-opus-5-5; approver and supervisor are pinned claude-fable-5-2. The
+# gateway smoke below therefore tests BOTH pinned models explicitly. The
+# approver is deterministic in the spine (it aggregates reviews), so fable
+# is proven by the smoke, not by a dispatched station.
+#
+# Trigger: the vault PAT cannot dispatch workflows, so the trigger is a
+# push to the anvil/run-endless-walk-wo-gh-1 branch. The commit this
+# workflow pushes back uses GITHUB_TOKEN, which does not retrigger
+# workflows, so the run cannot loop on its own push.
+
+on:
+  push:
+    branches: [anvil/run-endless-walk-wo-gh-1]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: anvil-execute-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  anvil-execute:
+    name: Run the ANVIL line with stations executing from the project root
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      ANTHROPIC_BASE_URL: https://gateway.ai.cloudflare.com/v1/693ae9c587f1f2c34328bb47447366b0/arananet-ai-gateway/anthropic
+      ANTHROPIC_API_KEY: "cf-aig"
+      ANTHROPIC_CUSTOM_HEADERS: "cf-aig-authorization: Bearer ${{ secrets.CF_AIG_TOKEN }}"
+      CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1"
+    steps:
+      - name: Check out this repository
+        uses: actions/checkout@v4
+
+      - name: Check out the ANVIL factory (runner spine, pinned)
+        uses: actions/checkout@v4
+        with:
+          repository: arananet/anvil-factory
+          ref: 13244db35475b9a19dbd041bc69cf6487d806a45
+          path: .anvil-factory
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Claude Code
+        run: |
+          npm install -g @anthropic-ai/claude-code
+          claude --version
+
+      - name: Gateway smoke test (both pinned models, Anthropic route)
+        id: smoke
+        env:
+          CF_AIG_TOKEN: ${{ secrets.CF_AIG_TOKEN }}
+        run: |
+          for MODEL in claude-opus-5-5 claude-fable-5-2; do
+            REPLY=$(claude -p "Reply with exactly: GATEWAY_OK" --model "${MODEL}" --output-format text 2>&1) || true
+            CLEAN=$(printf '%s' "${REPLY}" | tr -d '[:space:]')
+            if [ "${CLEAN}" != "GATEWAY_OK" ]; then
+              echo "Smoke failed for ${MODEL}: expected GATEWAY_OK, got: ${REPLY}"
+              exit 1
+            fi
+            echo "Smoke passed: Anthropic route, ${MODEL}"
+          done
+
+      - name: Run the ANVIL sdlc-default line in execute mode
+        id: line
+        env:
+          CF_AIG_TOKEN: ${{ secrets.CF_AIG_TOKEN }}
+          CHROME: /usr/bin/google-chrome
+        run: |
+          PYTHONPATH=.anvil-factory python3 -m anvil.cli run . \
+            --pipeline .anvil-factory/pipelines/sdlc-default.json \
+            --work-order work-orders/issue-1.json \
+            --execute
+
+      - name: Commit the run evidence and the station change back to the branch
+        if: always() && steps.smoke.outcome == 'success'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git add -f runs/ 2>/dev/null || true
+          git diff --cached --stat > run-diff.txt || true
+          git add run-diff.txt
+          if git diff --cached --quiet; then
+            echo "The run produced no file changes to commit."
+            exit 0
+          fi
+          VERDICT=$(python3 -c "import json; print(json.load(open('runs/wo-gh-1/report.json'))['verdict'])" 2>/dev/null || echo "no-report")
+          git commit -m "ANVIL execute run wo-gh-1 (issue 1): verdict ${VERDICT}" -m "Stations executed through the Cloudflare AI Gateway via tools/dispatch_station.py (Claude Code, single runtime on the fixed spine). Builder change and run evidence included; see runs/wo-gh-1/."
+          git fetch origin "${GITHUB_REF_NAME}"
+          git rebase "origin/${GITHUB_REF_NAME}" || { git rebase --abort; echo "Rebase onto the branch tip failed; push not attempted."; exit 1; }
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+
+      - name: Comment the run report on issue 1
+        if: always() && steps.smoke.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_URL: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          python3 - <<'PYEOF'
+          import json, os
+          from pathlib import Path
+          run_url = os.environ["RUN_URL"]
+          branch = os.environ["BRANCH"]
+          report_path = Path("runs/wo-gh-1/report.json")
+          if not report_path.exists():
+              lines = [
+                  "## ANVIL execute run report",
+                  "",
+                  "The executed run did not produce a report.json, so there is no verdict to report. "
+                  f"See the workflow run for the failure: {run_url}",
+              ]
+              Path("comment.md").write_text("\n".join(lines) + "\n")
+              raise SystemExit(0)
+          report = json.loads(report_path.read_text())
+          decision = report.get("decision", {})
+          lines = [
+              "## ANVIL execute run report",
+              "",
+              f"Work order: {report['work_order_id']}",
+              f"Pipeline: {report['pipeline']}",
+              f"Approver verdict: {report['verdict']}",
+              f"Human review required: {report['human_required']}",
+              f"Deployment status: {report.get('deployment_status')}",
+              "",
+              "Decision record:",
+              f"- Approver: {decision.get('approver', {}).get('rule', '')}",
+              f"- Human gate: {decision.get('human_gate', {}).get('rule', '')}",
+              "",
+              "| Station | Status | Configured model | Executed model |",
+              "|---|---|---|---|",
+          ]
+          for step in report.get("steps", []):
+              lines.append(
+                  f"| {step['station']} | {step['status']} | "
+                  f"{step.get('configured_model')} | {step.get('executed_model')} |"
+              )
+          warnings = report.get("warnings") or []
+          if warnings:
+              lines += ["", "Warnings recorded by the run:"] + [f"- {w}" for w in warnings]
+          diff_path = Path("run-diff.txt")
+          if diff_path.exists() and diff_path.read_text().strip():
+              lines += ["", "Files changed by the run (committed to "
+                        f"`{branch}`):", "", "```", diff_path.read_text().strip(), "```"]
+          lines += [
+              "",
+              "Honest note: this run EXECUTED its agent stations through the "
+              "Cloudflare AI Gateway, dispatched per station by "
+              "tools/dispatch_station.py (Claude Code, single runtime on the "
+              "fixed spine; Anthropic-only routing per decision 0012: "
+              "claude-opus-5-5 for the stations, claude-fable-5-2 pinned for "
+              "approver and supervisor and proven by the gateway smoke), "
+              "with stations executing from this project's root. The builder "
+              "edited the working tree, the reviewers answered with review "
+              "JSON that the approver aggregated for this run only, and "
+              "nothing was merged or deployed: the result stops at the "
+              "human gate.",
+              f"Workflow run: {run_url}",
+          ]
+          Path("comment.md").write_text("\n".join(lines) + "\n")
+          print(f"Verdict: {report['verdict']}")
+          PYEOF
+          gh issue comment 1 --body-file comment.md
+
+      - name: Upload the run directory
+        if: always() && steps.smoke.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: anvil-execute-run-wo-gh-1
+          path: runs/
+          if-no-files-found: ignore

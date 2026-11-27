@@ -1,0 +1,252 @@
+{
+  "version": 1,
+  "stations": {
+    "intake": {
+      "context": [
+        "brain/project.md",
+        ".openspec/specs/"
+      ],
+      "model": "claude-opus-5-5",
+      "prompt": "stations/intake/PROMPT.md",
+      "tools": []
+    },
+    "spec-writer": {
+      "context": [
+        "brain/project.md",
+        ".openspec/specs/"
+      ],
+      "model": "claude-opus-5-5",
+      "prompt": "stations/spec-writer/PROMPT.md",
+      "tools": []
+    },
+    "test-writer": {
+      "context": [
+        "brain/project.md",
+        ".openspec/specs/"
+      ],
+      "model": "claude-opus-5-5",
+      "prompt": "stations/test-writer/PROMPT.md",
+      "tools": []
+    },
+    "builder": {
+      "context": [
+        "brain/project.md",
+        ".openspec/specs/"
+      ],
+      "model": "claude-opus-5-5",
+      "prompt": "stations/builder/PROMPT.md",
+      "tools": []
+    },
+    "reviewer-spec": {
+      "context": [
+        "brain/project.md",
+        ".openspec/specs/"
+      ],
+      "model": "claude-opus-5-5",
+      "prompt": "stations/reviewer-spec/PROMPT.md",
+      "tools": []
+    },
+    "reviewer-security": {
+      "context": [
+        "brain/project.md",
+        ".openspec/specs/"
+      ],
+      "model": "claude-opus-5-5",
+      "prompt": "stations/reviewer-security/PROMPT.md",
+      "tools": []
+    },
+    "reviewer-tests": {
+      "context": [
+        "brain/project.md",
+        ".openspec/specs/"
+      ],
+      "model": "claude-opus-5-5",
+      "prompt": "stations/reviewer-tests/PROMPT.md",
+      "tools": []
+    },
+    "reviewer-architecture": {
+      "context": [
+        "brain/project.md",
+        ".openspec/specs/"
+      ],
+      "model": "claude-opus-5-5",
+      "prompt": "stations/reviewer-architecture/PROMPT.md",
+      "tools": []
+    },
+    "approver": {
+      "context": [
+        "brain/project.md",
+        ".openspec/specs/"
+      ],
+      "model": "claude-fable-5-2",
+      "prompt": "stations/approver/PROMPT.md",
+      "tools": []
+    },
+    "triage-human": {
+      "context": [
+        "brain/project.md",
+        ".openspec/specs/"
+      ],
+      "model": "claude-opus-5-5",
+      "prompt": "stations/triage-human/PROMPT.md",
+      "tools": []
+    },
+    "deployer": {
+      "context": [
+        "brain/project.md",
+        ".openspec/specs/"
+      ],
+      "model": "claude-opus-5-5",
+      "prompt": "stations/deployer/PROMPT.md",
+      "tools": []
+    },
+    "observer": {
+      "context": [
+        "brain/project.md",
+        ".openspec/specs/"
+      ],
+      "model": "claude-opus-5-5",
+      "prompt": "stations/observer/PROMPT.md",
+      "tools": []
+    },
+    "scout": {
+      "context": [
+        "brain/project.md",
+        ".openspec/specs/"
+      ],
+      "model": "claude-opus-5-5",
+      "prompt": "stations/scout/PROMPT.md",
+      "tools": []
+    },
+    "blueprint": {
+      "context": [
+        "brain/project.md",
+        ".openspec/specs/"
+      ],
+      "model": "claude-opus-5-5",
+      "prompt": "stations/blueprint/PROMPT.md",
+      "tools": []
+    },
+    "brief-writer": {
+      "context": [
+        "brain/project.md",
+        ".openspec/specs/"
+      ],
+      "model": "claude-opus-5-5",
+      "prompt": "stations/brief-writer/PROMPT.md",
+      "tools": []
+    },
+    "researcher": {
+      "context": [
+        "brain/project.md",
+        ".openspec/specs/"
+      ],
+      "model": "claude-opus-5-5",
+      "prompt": "stations/researcher/PROMPT.md",
+      "tools": []
+    },
+    "writer": {
+      "context": [
+        "brain/project.md",
+        ".openspec/specs/"
+      ],
+      "model": "claude-opus-5-5",
+      "prompt": "stations/writer/PROMPT.md",
+      "tools": []
+    },
+    "media-producer": {
+      "context": [
+        "brain/project.md",
+        ".openspec/specs/"
+      ],
+      "model": "claude-opus-5-5",
+      "prompt": "stations/media-producer/PROMPT.md",
+      "tools": []
+    },
+    "reviewer-facts": {
+      "context": [
+        "brain/project.md",
+        ".openspec/specs/"
+      ],
+      "model": "claude-opus-5-5",
+      "prompt": "stations/reviewer-facts/PROMPT.md",
+      "tools": []
+    },
+    "reviewer-voice": {
+      "context": [
+        "brain/project.md",
+        ".openspec/specs/"
+      ],
+      "model": "claude-opus-5-5",
+      "prompt": "stations/reviewer-voice/PROMPT.md",
+      "tools": []
+    },
+    "reviewer-platform": {
+      "context": [
+        "brain/project.md",
+        ".openspec/specs/"
+      ],
+      "model": "claude-opus-5-5",
+      "prompt": "stations/reviewer-platform/PROMPT.md",
+      "tools": []
+    },
+    "reviewer-brand": {
+      "context": [
+        "brain/project.md",
+        ".openspec/specs/"
+      ],
+      "model": "claude-opus-5-5",
+      "prompt": "stations/reviewer-brand/PROMPT.md",
+      "tools": []
+    },
+    "publisher": {
+      "context": [
+        "brain/project.md",
+        ".openspec/specs/"
+      ],
+      "model": "claude-opus-5-5",
+      "prompt": "stations/publisher/PROMPT.md",
+      "tools": []
+    },
+    "supervisor": {
+      "context": [
+        "brain/project.md",
+        ".openspec/specs/"
+      ],
+      "model": "claude-fable-5-2",
+      "prompt": "stations/supervisor/PROMPT.md",
+      "tools": []
+    },
+    "reviewer-design": {
+      "context": [
+        "brain/project.md",
+        ".openspec/specs/"
+      ],
+      "model": "claude-opus-5-5",
+      "prompt": "stations/reviewer-design/PROMPT.md",
+      "tools": []
+    },
+    "reviewer-ux": {
+      "context": [
+        "brain/project.md",
+        ".openspec/specs/"
+      ],
+      "model": "claude-opus-5-5",
+      "prompt": "stations/reviewer-ux/PROMPT.md",
+      "tools": []
+    }
+  },
+  "efficiency": {
+    "max_packet_tokens": 48000,
+    "max_runtime_turns": 100,
+    "tool_output_tokens": 2000,
+    "max_agent_calls": 16,
+    "max_run_tokens": 15000000,
+    "require_usage": false
+  },
+  "runtime": {
+    "command": "python3 tools/dispatch_station.py {packet} {output}",
+    "kind": "command",
+    "timeout_seconds": 1800
+  }
+}

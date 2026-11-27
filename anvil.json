@@ -1,0 +1,16 @@
+{
+  "pipeline": "sdlc-default",
+  "project": "Punch Rider",
+  "mode": "brownfield",
+  "onboarded": true,
+  "checks": [
+    "sh scripts/test.sh",
+    "node --check src/main.js",
+    "node --check src/road.js",
+    "node --check src/rider.js",
+    "node --check src/atmosphere.js"
+  ],
+  "protected_paths": [
+    "anvil.json"
+  ]
+}
