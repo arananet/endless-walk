@@ -29,3 +29,9 @@ Operator authored. The ANVIL line never edits this file.
 ## Status
 
 - Filed and fired 2026-11-27 on Edu's word ("Dale"). Verdict pending at the human gate.
+
+## Run record (2026-11-27)
+
+- Attempts 1 and 2 (workflow runs 46080354948, 46080368025): stopped at the Gateway smoke step. Cause: an operator filing defect in the workflow env (ANTHROPIC_API_KEY set to a literal instead of the CF_AIG_TOKEN secret, the ascii-aurora shape); Claude Code answered "Invalid API key". Fixed in commit f4ca0740 (main) and a0ac57c5 (run branch). No station executed, no station spend.
+- Attempt 3 (workflow run 46080595677): gateway smoke PASSED for both pinned models (log lines 2026-11-27T23:06:51Z claude-opus-5-5, 23:06:53Z claude-fable-5-2; fable's first executed gateway proof). The line then stopped before intake with exit code 2: "Cannot run: Invalid surface values: ['gameplay-feel', 'rendering']. Must be from ['api', 'content', 'data', 'deploy', 'payments', 'security', 'ui']". The prepared draft work order carried the two invalid surface values; the filed order's surfaces are now corrected to ['ui'] on main. No station executed, no report.json produced (the evidence commit on the branch records verdict no-report), production untouched, nothing merged or deployed.
+- Re-firing after the surfaces fix needs Edu's word: the corrected order is on main, and one push of work-orders/issue-1.json to branch anvil/run-endless-walk-wo-gh-1 fires the run again.

@@ -46,3 +46,10 @@ PREFLIGHT RUN 2026-11-27 (operator, this VM, vault surrogate route via custom.cl
 - [x] Seed and verify tools/ station wrappers from the factory (dispatch, claude station, copilot runtime) in this repo: DONE 2026-11-27, see section 1.
 - [x] Create the GitHub issue, rename the draft id to wo-gh-1, and confirm anvil.json and anvil.yaml still name pipeline sdlc-default and mode brownfield: DONE 2026-11-27 (anvil.json also gained protected_paths [anvil.json], the proven consumer shape; anvil.yaml gained explicit reviewer-design and reviewer-ux entries pinned to claude-opus-5-5 so the full sdlc-default reviewer panel is named in the project config).
 - [x] Bring Edu the human gate package before firing: DONE (gate package presented 2026-11-27; Edu's word was "Dale" after the recharge). The NEXT human gate is the run verdict: the operator brings Edu the run report, reviewer accounting and capture evidence, and nothing merges or deploys without his word.
+
+## Run outcome (2026-11-27, after filing)
+
+- Workflow runs 46080354948 and 46080368025 stopped at the Gateway smoke step on an operator filing defect (workflow env ANTHROPIC_API_KEY literal instead of the CF_AIG_TOKEN secret). Fixed and re-fired once.
+- Workflow run 46080595677: Gateway smoke PASSED for claude-opus-5-5 (2026-11-27T23:06:51Z) and claude-fable-5-2 (2026-11-27T23:06:53Z), so the recharge is confirmed in the consumer form and fable has its first executed gateway proof. The line then failed closed before intake, exit code 2, exact error: Cannot run: Invalid surface values: ['gameplay-feel', 'rendering']. Must be from ['api', 'content', 'data', 'deploy', 'payments', 'security', 'ui']. The invalid values came from the prepared draft's surfaces field. The filed order on main now carries surfaces ['ui'].
+- No station executed in any attempt; no report.json; no reviewer counted; production untouched; nothing merged, deployed or published. The issue #1 comment from the workflow records the no-report outcome.
+- NEXT STEP (needs Edu's word): push the corrected work-orders/issue-1.json to branch anvil/run-endless-walk-wo-gh-1 to re-fire.
