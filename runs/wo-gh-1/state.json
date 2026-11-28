@@ -1,0 +1,120 @@
+{
+  "schema": "anvil/run-state@1",
+  "run_id": "ae1f3489dedd4075aef2c9f36c6c7632",
+  "work_order_id": "wo-gh-1",
+  "project": "Punch Rider",
+  "pipeline": "sdlc-default",
+  "state": "finished",
+  "current_station": null,
+  "verdict": "changes_requested",
+  "loopbacks": 0,
+  "started_at": "2026-11-28T06:25:47.497811+00:00",
+  "updated_at": "2026-11-28T06:57:34.053060+00:00",
+  "stations": [
+    "intake",
+    "spec-writer",
+    "test-writer",
+    "builder",
+    "checks-gate",
+    "reviewer-spec",
+    "reviewer-security",
+    "reviewer-tests",
+    "reviewer-architecture",
+    "reviewer-design",
+    "reviewer-ux",
+    "approver",
+    "triage-human",
+    "deployer",
+    "observer"
+  ],
+  "steps": [
+    {
+      "station": "intake",
+      "status": "executed",
+      "total_tokens": 44878
+    },
+    {
+      "station": "spec-writer",
+      "status": "executed",
+      "total_tokens": 639568
+    },
+    {
+      "station": "test-writer",
+      "status": "executed",
+      "total_tokens": 805272
+    },
+    {
+      "station": "builder",
+      "status": "executed",
+      "total_tokens": 6387087
+    },
+    {
+      "station": "checks-gate",
+      "status": "passed",
+      "total_tokens": 0
+    },
+    {
+      "station": "reviewer-spec",
+      "status": "executed",
+      "total_tokens": 387329
+    },
+    {
+      "station": "reviewer-security",
+      "status": "executed",
+      "total_tokens": 134447
+    },
+    {
+      "station": "reviewer-tests",
+      "status": "executed",
+      "total_tokens": 475215
+    },
+    {
+      "station": "reviewer-architecture",
+      "status": "executed",
+      "total_tokens": 218141
+    },
+    {
+      "station": "reviewer-design",
+      "status": "executed",
+      "total_tokens": 141803
+    },
+    {
+      "station": "reviewer-ux",
+      "status": "executed",
+      "total_tokens": 216475
+    },
+    {
+      "station": "approver",
+      "status": "completed",
+      "total_tokens": 0
+    },
+    {
+      "station": "triage-human",
+      "status": "not_run",
+      "total_tokens": 0
+    },
+    {
+      "station": "deployer",
+      "status": "not_run",
+      "total_tokens": 0
+    },
+    {
+      "station": "observer",
+      "status": "not_run",
+      "total_tokens": 0
+    }
+  ],
+  "token_usage": {
+    "calls": 10,
+    "total_tokens": 9450215,
+    "measured_calls": 10,
+    "unmeasured_calls": 0
+  },
+  "cost": null,
+  "export_errors": [],
+  "human_required": true,
+  "deployment_status": null,
+  "exit_status": "owner_ruling_needed",
+  "runtime_cost_estimate_usd": 7.499917,
+  "sinks": []
+}

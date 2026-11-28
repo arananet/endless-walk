@@ -40,6 +40,9 @@ for (const m of ['pathX(', 'heightAt(', 'laneCenterX(', 'setSceneryOverride(', '
 console.log('ok: road exports the splat-manager contract');
 "
 
+echo "== cloud pass ride feel checks =="
+node tests/cloud-pass-checks.mjs
+
 echo "== no em dashes =="
 python3 - <<'EOF'
 import sys, pathlib
@@ -49,8 +52,11 @@ roots = ['src', 'index.html', 'public', 'README.md', 'CHANGELOG.md', 'scripts',
          '.openspec/specs/absurd-physics-engine.spec.yaml',
          '.openspec/specs/splat-landmarks.spec.yaml',
          '.openspec/specs/cloudflare-pages-deployment.spec.yaml',
+         '.openspec/specs/cloud-pass-ride-feel.spec.yaml',
+         '.openspec/specs/cloud-pass-ride-feel/spec.md',
+         'tests',
          '.openspec/config.yaml']
-exts = {'.js', '.html', '.json', '.yaml', '.md', '.sh'}
+exts = {'.js', '.mjs', '.html', '.json', '.yaml', '.md', '.sh'}
 bad = []
 for r in roots:
     p = pathlib.Path(r)

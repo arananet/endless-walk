@@ -5,10 +5,14 @@
 import * as THREE from 'three';
 import { SparkRenderer } from '@sparkjsdev/spark';
 import { Road, chunkIndexForZ } from './road.js';
-import { Rider, RIDER_SPEED, MAX_HEALTH } from './rider.js';
+import {
+  Rider, RIDER_SPEED, MAX_HEALTH,
+  LENS_EPSILON, easeLens, lensPose, lensCurve, lensOverscan, anchorNdc,
+} from './rider.js';
 import { Traffic } from './traffic.js';
 import { AbsurdPhysics } from './physics.js';
 import { SplatManager } from './splats.js';
+import { Atmosphere, particleCount, sunState, setTimeOfDay, SUN_DISTANCE } from './atmosphere.js';
 
 const HUD_UPDATE_MS = 100;
 const COMBO_WINDOW = 3; // seconds between landed punches to keep the combo
@@ -25,38 +29,58 @@ function fmtSeed(seed) {
   return seed.toString(16).padStart(8, '0');
 }
 
-function makeSky() {
-  const geo = new THREE.SphereGeometry(700, 24, 16);
-  const mat = new THREE.ShaderMaterial({
-    side: THREE.BackSide,
+// Time of day for evidence captures: ?tod=sunset, read once at boot.
+function readTimeOfDay() {
+  const tod = new URLSearchParams(window.location.search).get('tod');
+  if (tod === null || tod === 'default') return;
+  if (tod === 'sunset') setTimeOfDay('sunset');
+  else console.warn(`[punch-rider] ignoring unknown ?tod=${tod} (expected default or sunset)`);
+}
+
+// Rider-locked fisheye, final pass (spec cloud-pass-ride-feel R8). Barrel
+// formula ported from MengTo/Skills (MIT); mirrors barrelSample() in
+// rider.js, keep the two in sync. The source is the overscanned render
+// target, so output uv s maps to source uv (s - 0.5) / overscan + 0.5.
+function makeLensPass() {
+  const material = new THREE.ShaderMaterial({
+    depthTest: false,
     depthWrite: false,
-    fog: false,
     uniforms: {
-      top: { value: new THREE.Color(0x0d1530) },
-      mid: { value: new THREE.Color(0x3a2a52) },
-      horizon: { value: new THREE.Color(0xff7a3c) },
+      tSource: { value: null },
+      center: { value: new THREE.Vector2(0.5, 0.5) },
+      curve: { value: 0 },
+      aspect: { value: 1 },
+      overscan: { value: 1 },
     },
     vertexShader: `
-      varying vec3 vPos;
+      varying vec2 vUv;
       void main() {
-        vPos = position;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        vUv = uv;
+        gl_Position = vec4(position.xy, 0.0, 1.0);
       }`,
     fragmentShader: `
-      uniform vec3 top; uniform vec3 mid; uniform vec3 horizon;
-      varying vec3 vPos;
+      uniform sampler2D tSource; uniform vec2 center; uniform float curve;
+      uniform float aspect; uniform float overscan;
+      varying vec2 vUv;
       void main() {
-        float h = normalize(vPos).y;
-        vec3 c = h > 0.25 ? mix(mid, top, smoothstep(0.25, 0.8, h))
-                          : mix(horizon, mid, smoothstep(-0.05, 0.25, h));
-        gl_FragColor = vec4(c, 1.0);
+        vec2 d = vUv - center;
+        float r2 = d.x * aspect * d.x * aspect + d.y * d.y;
+        vec2 s = center + d * (1.0 + curve * r2) / (1.0 + curve);
+        gl_FragColor = texture2D(tSource, (s - 0.5) / overscan + 0.5);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
       }`,
   });
-  return new THREE.Mesh(geo, mat);
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
+  quad.frustumCulled = false;
+  const scene = new THREE.Scene();
+  scene.add(quad);
+  return { scene, camera: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), uniforms: material.uniforms };
 }
 
 async function main() {
   const seed = readSeed();
+  readTimeOfDay();
   const canvas = document.getElementById('scene');
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -67,16 +91,19 @@ async function main() {
 
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0x2b1f33, 80, 420);
+  scene.fog.color = sunState.fog; // shared weather state, by reference
   const camera = new THREE.PerspectiveCamera(74, window.innerWidth / window.innerHeight, 0.1, 900);
   scene.add(camera); // cockpit meshes are parented to the camera
 
   // dusk vibe lighting
   scene.add(new THREE.HemisphereLight(0x4a5a8a, 0x1a1410, 0.75));
+  // The sun light reads the shared sun state by reference (spec R14): its
+  // colour is the sunState colour object and its direction is placed from
+  // sunState.direction around the rider every frame.
   const sun = new THREE.DirectionalLight(0xff9a5c, 1.3);
-  sun.position.set(-60, 35, 80);
+  sun.color = sunState.color;
   scene.add(sun);
-  const sky = makeSky();
-  scene.add(sky);
+  scene.add(sun.target);
 
   // rider headlight
   const headlight = new THREE.SpotLight(0xfff2d0, 80, 130, 0.55, 0.45, 1.2);
@@ -97,6 +124,16 @@ async function main() {
   const physics = new AbsurdPhysics(scene, road);
   const splats = new SplatManager(scene, road);
   await splats.init();
+  const atmosphere = new Atmosphere(scene, road, particleCount({
+    coarsePointer: window.matchMedia('(pointer: coarse)').matches,
+    screenWidth: window.screen.width,
+    screenHeight: window.screen.height,
+  }));
+
+  function placeSun() {
+    sun.target.position.set(rider.x, 0, rider.z);
+    sun.position.copy(sun.target.position).addScaledVector(sunState.direction, SUN_DISTANCE);
+  }
 
   // ---- game state ---------------------------------------------------------
   let state = 'menu';
@@ -137,13 +174,14 @@ async function main() {
   function startDying() {
     state = 'dying';
     rider.startWipeout();
+    atmosphere.resetHistory();
   }
 
   function showGameOver() {
     state = 'gameover';
     const best = Math.max(score | 0, parseInt(localStorage.getItem(BEST_KEY) || '0', 10));
     localStorage.setItem(BEST_KEY, String(best));
-    document.getElementById('go-distance').textContent = Math.round(rider.distance).toLocaleString('en-US');
+    document.getElementById('go-distance').textContent = Math.round(rider.travel).toLocaleString('en-US');
     document.getElementById('go-punches').textContent = punches;
     document.getElementById('go-combo').textContent = 'x' + Math.min(maxCombo, 5);
     document.getElementById('go-score').textContent = Math.round(score).toLocaleString('en-US');
@@ -163,6 +201,7 @@ async function main() {
     hitStopT = 0;
     slowT = 0;
     gameTime = 0;
+    atmosphere.resetHistory();
     startGame();
   }
 
@@ -265,10 +304,70 @@ async function main() {
     renderer.setSize(window.innerWidth, window.innerHeight);
   });
 
+  // ---- lens render path --------------------------------------------------------
+  // The rider camera keeps the saved pose (rider.js owns it). When w > 0 a
+  // separate lens camera is rebuilt from that pose every frame, so the lens
+  // never writes rider camera state and cannot accumulate error. The cockpit
+  // is parented to the rider camera, so it stays at its saved world pose.
+  const lensCam = new THREE.PerspectiveCamera();
+  const lensTarget = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
+  const lensPass = makeLensPass();
+  const bufferSize = new THREE.Vector2();
+  const DEG = Math.PI / 180;
+
+  function renderFrame(rawDt) {
+    rider.lensW = easeLens(rider.lensW, rider.lensTarget, rawDt);
+    const w = rider.lensW;
+    if (w < LENS_EPSILON) {
+      renderer.render(scene, camera);
+      return;
+    }
+    const pose = lensPose({ position: camera.position, quaternion: camera.quaternion, fov: camera.fov }, w);
+    const aspect = camera.aspect;
+    const curve = lensCurve(w);
+    const ndc = anchorNdc(camera.fov, aspect);
+    const center = { x: (ndc.x + 1) / 2, y: (ndc.y + 1) / 2 };
+    const overscan = lensOverscan(curve, center, aspect);
+
+    lensCam.position.set(pose.position.x, pose.position.y, pose.position.z);
+    lensCam.quaternion.set(pose.quaternion.x, pose.quaternion.y, pose.quaternion.z, pose.quaternion.w);
+    lensCam.near = camera.near;
+    lensCam.far = camera.far;
+    lensCam.aspect = aspect;
+    // widen the frustum by the overscan so the target covers every corner sample
+    lensCam.fov = (2 * Math.atan(overscan * Math.tan((pose.fov * DEG) / 2))) / DEG;
+    lensCam.updateProjectionMatrix();
+    // NDC shift that keeps the cockpit anchor on its w = 0 screen point,
+    // scaled into the overscanned frustum: clip.xy += shift * clip.w
+    const m = lensCam.projectionMatrix.elements;
+    m[8] -= pose.shift.x / overscan;
+    m[9] -= pose.shift.y / overscan;
+    lensCam.projectionMatrixInverse.copy(lensCam.projectionMatrix).invert();
+    lensCam.updateMatrixWorld();
+
+    renderer.getDrawingBufferSize(bufferSize);
+    const tw = Math.min(4096, Math.ceil(bufferSize.x * overscan));
+    const th = Math.min(4096, Math.ceil(bufferSize.y * overscan));
+    if (lensTarget.width !== tw || lensTarget.height !== th) lensTarget.setSize(tw, th);
+    renderer.setRenderTarget(lensTarget);
+    renderer.render(scene, lensCam);
+    renderer.setRenderTarget(null);
+
+    const u = lensPass.uniforms;
+    u.tSource.value = lensTarget.texture;
+    u.center.value.set(center.x, center.y);
+    u.curve.value = curve;
+    u.aspect.value = aspect;
+    u.overscan.value = overscan;
+    renderer.render(lensPass.scene, lensPass.camera); // HTML HUD composites on top, undistorted
+  }
+
   // ---- main loop -------------------------------------------------------------
   const clock = new THREE.Clock();
   road.update(0);
   rider.update(0.0001);
+  placeSun();
+  atmosphere.follow(rider);
 
   renderer.setAnimationLoop(() => {
     const rawDt = Math.min(clock.getDelta(), 0.05);
@@ -281,31 +380,33 @@ async function main() {
       dt *= 0.35;
     }
 
+    rider.lensEnabled = state === 'playing'; // lens input only while riding
+
     if (state === 'playing') {
       gameTime += dt;
+      const travelBefore = rider.travel;
       rider.update(dt);
-      const aggression = Math.min(0.12 + (rider.distance / 6000) * 0.3, 0.5);
+      const aggression = Math.min(0.12 + (rider.travel / 6000) * 0.3, 0.5);
       road.update(rider.z);
       traffic.update(dt, rider, aggression);
       physics.update(dt);
       splats.update(rider.z);
       processPunches();
       processTrafficEvents();
-      score += rider.speed * dt; // 1 pt per meter
+      score += rider.travel - travelBefore; // 1 pt per meter, from the travel station
       if (gameTime - lastPunchT >= COMBO_WINDOW) combo = 0;
-      // keep the sky glued to the rider
-      sky.position.set(rider.x, 0, rider.z);
-      sun.position.set(rider.x - 60, 35, rider.z + 80);
+      // sky, vista, clouds and particles follow the rider; sun light too
+      atmosphere.update(gameTime, rider, camera);
+      placeSun();
       updateHud(performance.now());
     } else if (state === 'dying') {
       if (rider.updateWipeout(rawDt)) showGameOver();
       physics.update(rawDt);
     } else if (state === 'menu') {
-      // idle backdrop: slow drift forward
-      sky.position.set(rider.x, 0, rider.z);
+      atmosphere.follow(rider);
     }
 
-    renderer.render(scene, camera);
+    renderFrame(rawDt);
   });
 }
 

@@ -1,0 +1,20 @@
+{
+  "station": "reviewer-design",
+  "verdict": "changes_requested",
+  "compliance": {
+    "verdict": "changes_requested",
+    "findings": [
+      "No design system exists for this project. design/DESIGN.md and design/tokens.json are absent (the design/ directory does not exist; the packet's design/DESIGN.md source block is empty). The project must define design/DESIGN.md and design/tokens.json before interface output can be reviewed against design tokens, component and layout rules, motion rules and quality bars.",
+      "Because no tokens or motion rules are defined, the new interface-affecting output in this diff (fisheye lens w easing time constant 0.15 s in src/rider.js, barrel distortion pass and atmosphere palette with sun colour 0xff9a5c and the sunset preset in src/main.js / src/atmosphere.js, vista silhouettes and particle highlights) cannot be judged for token or motion compliance. Observed, not judged: no HUD text is drawn into the WebGL frame by the touched modules (no 2D canvas or fillText use found), and index.html is unchanged, consistent with spec R10 (HTML HUD composited after the distortion pass)."
+    ]
+  },
+  "quality": {
+    "verdict": "changes_requested",
+    "findings": [
+      "The Quality Charter for product type game requires the project to state observable criteria in its design system ('Stated Standard'); no design system exists, so no stated standard is available and the charter floor itself is unmet. Quality of the ride feel (fisheye framing, sunset palette, vista silhouettes, particle streaks) cannot be judged against a project standard.",
+      "No reference anchors were provided and rendered evidence could not be captured by the review harness (no servable configuration found); this review judged source only. Builder-produced captures exist under runs/wo-gh-1/evidence/ (cloud-pass-baseline.png, cloud-pass-w0.png, cloud-pass-fisheye.png, cloud-pass-sunset.png, cloud-pass-side-by-side.png) but without a stated standard they are evidence only, not a pass basis."
+    ],
+    "anchor": "charter floor only"
+  },
+  "owner_ruling": "The design system is missing (design/DESIGN.md, design/tokens.json), but the work order's allowed write set does not include design/, so the builder cannot resolve this finding inside the order's guardrails. Options: (a) owner authorizes or authors a design system (palette tokens incl. sky/sun colours, HUD typography, motion rules such as lens easing, and observable game quality criteria) in a separate order and this review re-runs; (b) owner accepts this run without a design-review pass for this brownfield project and records that decision; (c) owner extends this order's write set to include design/ so the builder can draft one now."
+}

@@ -1,0 +1,47 @@
+{
+  "schema": "anvil/envelope@1",
+  "from_station": "reviewer-tests",
+  "to_station": "reviewer-architecture",
+  "work_order_id": "wo-gh-1",
+  "artifact_path": "runs/wo-gh-1/reviewer-tests.output.md",
+  "status": "executed",
+  "created_at": "2026-11-28T06:55:23.775127+00:00",
+  "usage": {
+    "input_tokens": 468127,
+    "output_tokens": 7088,
+    "cached_input_tokens": 433230,
+    "cache_creation_input_tokens": 34871,
+    "reasoning_tokens": 0,
+    "total_tokens": 475215,
+    "input_tokens_includes_cache": true
+  },
+  "tokens": {
+    "input_tokens": 468127,
+    "output_tokens": 7088,
+    "cached_input_tokens": 433230,
+    "cache_creation_input_tokens": 34871,
+    "reasoning_tokens": 0,
+    "total_tokens": 475215,
+    "input_tokens_includes_cache": true
+  },
+  "review": {
+    "station": "reviewer-tests",
+    "verdict": "changes_requested",
+    "findings": [
+      "Suite reproduced on the final tree. sh scripts/test.sh exits 0 and prints 'cloud-pass checks: 37 total, 36 passed, 0 failed, 1 skipped' then ALL CHECKS PASSED. With ANVIL_WORK_ORDER_ID=wo-gh-1 set, the line is '37 total, 37 passed, 0 failed, 0 skipped', so the S2.1 base-ref compare of road.js buildChunk and its constants passes. node --check passes for src/main.js, src/road.js, src/rider.js and src/atmosphere.js. These counts match the builder report (37) and the test-writer's red run (3 passed, 33 failed, 1 skipped before the build).",
+      "Mapping is good. Every check is named after its scenario (S1.1 to S18.1, plus one R6 pinch check), and all R16-required scenarios are present: S4.1, S4.2, S5.1, S7.1, S7.2, S8.1, S8.2, S11.1, S12.1, S12.2, S12.3, S13.1 and S14.2. The manual or capture-only items are listed honestly at tests/cloud-pass-checks.mjs:785: S3.2, S8.3, S9.3, S10.1, S14.3, the S11.2 draw-call count and S15.1. C10 and C15 have no automated test, which the spec allows (S10.1 is a capture and S15.1 is a manual NOT RUN). The builder's criterion table names both.",
+      "Mutation probes on copies of src (via CLOUD_PASS_SRC_DIR) show the checks can fail for the right reason. Each change below turned the suite red: a plain % instead of the positive modulo (S12.1); a depthFade ramp of 18..30 (S12.3); a history-reset threshold of 4x34 (S13.2); PARTICLES_DESKTOP 1000 (S11.1); sideOffset ignoring lap (S13.1); LENS_SPREAD_MAX 0.5 (S7.2); LENS_CURVE_MAX 0.5 (S8.1); VISTA_PERIOD 139 (S3.1, S4.1, S4.2, S16.2). The S16.2 self-test of the whole harness is a good guard against a facade suite.",
+      "CHANGE REQUESTED (C11/S11.2 cannot fail). At tests/cloud-pass-checks.mjs (check 'S11.2 particle pool (inspection part)'), the regexes /depthWrite\\s*:\\s*false/ and /depthTest\\s*:\\s*true/ run over the whole of atmosphere.js. The sky material (src/atmosphere.js:145) and the cloud sheet material (around :251) also contain depthWrite: false. Setting the particle material at src/atmosphere.js:439 to depthWrite: true, or :438 to depthTest: false, leaves the suite at 36/0 green. Fix: read the flags off the constructed Atmosphere particle InstancedMesh's material using the existing three stubs, or limit the regex to the particle ShaderMaterial block (the one using PARTICLE_VERT/PARTICLE_FRAG).",
+      "CHANGE REQUESTED (C8 final-pass formula untested). S8.1 and S8.2 test the JS curve and sample helpers, but the shader that actually renders the final pass (src/main.js:68, 's = center + d * (1.0 + curve * r2) / (1.0 + curve)') is never checked. Changing it to (1.0 + 2.0 * curve * r2) leaves the suite green. C8 requires that sampling formula in the final scene pass. Add a source assertion that the GLSL in main.js carries the spec mapping, or derive the shader string from a shared exported constant that the JS check already exercises.",
+      "Weak but acceptable, noted for the gate. S14.1 checks that sunState is mutated in place, along with the default and sunset values, and greps main.js for sunState. It does not assert the spec's three-way equality within 1e-9 between the sky uniform, the particle uniform and the DirectionalLight direction; the builder measured that in the browser (2.2e-16). S13.2 tests the needsHistoryReset predicate and greps for resetHistory() calls, not 'every streak has zero screen length' on the next frame. Both could be strengthened by building Atmosphere against the stubs, but neither has a mutation survivor that matters as much as the two above.",
+      "Minor. The scripts/test.sh scan looks only for U+2014. The guardrail bans en dashes too, and S18.1 covers U+2013 for the write set, so the guardrail is enforced. Still, the shell scan's 'no em dashes' label does not cover en dashes on its own.",
+      "Suite honesty. The test-writer reports that the only test-infrastructure edits were the wiring and scan-list additions to scripts/test.sh, and git diff scripts/test.sh confirms that. The existing determinism and road/splat contract checks are unchanged and still green. No existing test was weakened, skipped or deleted. The tests are deterministic (fixed seeds, temp dirs for the self-test) and need no network or npm dependency."
+    ]
+  },
+  "configured_model": "claude-opus-5-5",
+  "executor": {
+    "kind": "command",
+    "detail": "python3"
+  },
+  "executed_model": "claude-opus-5-5"
+}

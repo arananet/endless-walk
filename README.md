@@ -26,7 +26,9 @@ Append `?seed=12345` to replay a specific highway, or press "New run" for a rand
 * A/D or arrow keys: steer between lanes at 140 km/h.
 * Q/E, or click the left/right half of the screen: punch left/right. A connected punch launches the car with the absurd physics engine.
 * P or Esc: pause. Enter on the game over screen: ride again.
-* Mobile: drag to steer, tap the left/right half to punch.
+* Mouse wheel, Minus/Equal (or numpad minus/plus): widen or narrow the fisheye lens while riding. Ctrl, Cmd, Alt or Shift with the wheel stays with the browser.
+* Mobile: drag to steer, tap the left/right half to punch, pinch two fingers together to widen the fisheye.
+* Append `?tod=sunset` to ride under the low sunset sun.
 
 3 hits and you wipe out. Near misses pay +50. Landed punches chain a combo multiplier up to x5 within a 3 second window. Best score is kept in localStorage.
 
@@ -39,6 +41,8 @@ The game is three systems on top of a seeded road:
 * **Seeded endless road.** The highway is a sequence of 60 meter chunks along the forward axis, deterministic from `(seed, chunkIndex)`: a 3 lane ribbon with gentle curves and elevation, lane markings, guardrails, streetlights, and roadside terrain with vegetation. Chunks generate ahead and dispose behind. Road height is an analytic function shared by the mesh, the rider, traffic and splat placement, so nothing ever samples the mesh.
 * **Punch combat.** Traffic spawns ahead with ambient cruisers and aggressive drivers. Aggressors telegraph for at least 0.8 seconds with a visible lean and lane drift before swerving at the rider. Punches have a 0.35 s cooldown and a hitbox of 2.5 m on the punching side; a whiff still swings.
 * **Absurd physics engine.** A bespoke lightweight layer tuned for comedy instead of realism. Punched cars launch with upward and lateral velocity plus angular velocity, bounce with squash at least once, and shed pooled debris. Every connect triggers a 90 ms hit-stop and a screen shake scaled to the launch.
+
+**Cloud Pass ride feel.** One cumulative travel station drives the road, rider, traffic, particles and distance score. A distant vista of mountain and skyline silhouettes sits on one landscape transform with a finite 140 s loop. A rider-locked fisheye dolly zoom keeps the handlebars the same size while the world bends around them, and windborne particles with motion streaks share one sun with the layered sky and cloud sheets. These techniques, and the numeric checks in `tests/cloud-pass-checks.mjs`, are adapted from [MengTo/Skills](https://github.com/MengTo/Skills) (MIT License): endless-riding-parallax, scroll-fisheye-dolly-zoom and ride-particles-and-clouds.
 
 **Splat corridors.** Roadside scenery is grouped per chunk as a replaceable corridor, so a future baked gaussian splat capture can take over the procedural scenery at the same alignment without touching the road or the gameplay. The two planned systems plug in here: the splat world platform (any real street becomes a level) and the agentic AI director (it will drive the `aggression` input that traffic already accepts). Neither is implemented yet; the seams are.
 
@@ -75,6 +79,8 @@ src/rider.js                first-person moto controller, cockpit, punch animati
 src/traffic.js              car spawning, cruise and aggressive behaviors, collisions
 src/physics.js              absurd physics engine: tumbling cars, pooled debris
 src/splats.js               Spark.js landmark loading with placeholder fallback
+src/atmosphere.js           vista loop, particle pool, sky and cloud layers, shared sun state
+tests/cloud-pass-checks.mjs plain node checks for the Cloud Pass ride feel spec
 public/splats/manifest.json landmark registry (placeholder entries included)
 scripts/test.sh             test gate: node --check, JSON validation, determinism, no em dashes
 .openspec/                  OpenSpec config, feature specs and spec templates
@@ -114,6 +120,10 @@ The test gate is `sh scripts/test.sh`: it syntax-checks every module, validates 
 ## License
 
 [MIT](LICENSE)
+
+Ported techniques and checks: [MengTo/Skills](https://github.com/MengTo/Skills), MIT License.
+
+[Made with ANVIL, an open source software factory.](https://anvil.arananet.net)
 
 ---
 

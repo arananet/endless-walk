@@ -1,0 +1,39 @@
+{
+  "schema": "anvil/envelope@1",
+  "from_station": "reviewer-ux",
+  "to_station": "approver",
+  "work_order_id": "wo-gh-1",
+  "artifact_path": "runs/wo-gh-1/reviewer-ux.output.md",
+  "status": "executed",
+  "created_at": "2026-11-28T06:57:34.046374+00:00",
+  "usage": {
+    "input_tokens": 211554,
+    "output_tokens": 4921,
+    "cached_input_tokens": 188994,
+    "cache_creation_input_tokens": 22546,
+    "reasoning_tokens": 0,
+    "total_tokens": 216475,
+    "input_tokens_includes_cache": true
+  },
+  "tokens": {
+    "input_tokens": 211554,
+    "output_tokens": 4921,
+    "cached_input_tokens": 188994,
+    "cache_creation_input_tokens": 22546,
+    "reasoning_tokens": 0,
+    "total_tokens": 216475,
+    "input_tokens_includes_cache": true
+  },
+  "review": {
+    "station": "reviewer-ux",
+    "verdict": "changes_requested",
+    "findings": [],
+    "owner_ruling": "The quality section can't pass because the project has no design system stating observable game quality criteria (design/DESIGN.md, design/tokens.json), and this order doesn't authorize writing to design/. Options: (a) the owner authors or authorizes a design system with stated game quality criteria in a separate order, then this review re-runs; (b) the owner accepts this brownfield run without a stated quality standard and records that decision; (c) the owner extends this order's write set to include design/. The compliance findings (in-game lens hint, lens state or reset affordance, direction copy, reduced-motion streaks) can be fixed by the builder within this order and are not part of this ruling."
+  },
+  "configured_model": "claude-opus-5-5",
+  "executor": {
+    "kind": "command",
+    "detail": "python3"
+  },
+  "executed_model": "claude-opus-5-5"
+}

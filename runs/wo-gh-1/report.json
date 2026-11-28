@@ -1,0 +1,992 @@
+{
+  "work_order_id": "wo-gh-1",
+  "pipeline": "sdlc-default",
+  "title": "Cloud Pass ride feel for Punch Rider: endless parallax vista loop, rider-locked fisheye dolly zoom, particles and shared-sun sky",
+  "kind": "feature",
+  "steps": [
+    {
+      "station": "intake",
+      "status": "executed",
+      "detail": "Executed by command; outcome: accepted",
+      "duration_ms": 8073.89,
+      "cost": null,
+      "artifacts": [
+        "runs/wo-gh-1/intake.output.md"
+      ],
+      "configured_model": "claude-opus-5-5",
+      "executed_model": "claude-opus-5-5",
+      "executor": {
+        "kind": "command",
+        "detail": "python3"
+      },
+      "measured_tokens": 3523,
+      "budget": 48000,
+      "budget_action": "sent",
+      "usage": {
+        "input_tokens": 44236,
+        "output_tokens": 642,
+        "cached_input_tokens": 21281,
+        "cache_creation_input_tokens": 22951,
+        "reasoning_tokens": 0,
+        "total_tokens": 44878,
+        "input_tokens_includes_cache": true
+      },
+      "cost_record": {
+        "measured": false,
+        "reason": "no price recorded for model 'claude-opus-5-5'"
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "succeeded",
+          "runtime": "claude",
+          "configured_model": "claude-opus-5-5",
+          "duration_ms": 8002.047,
+          "usage": {
+            "input_tokens": 44236,
+            "output_tokens": 642,
+            "cached_input_tokens": 21281,
+            "cache_creation_input_tokens": 22951,
+            "reasoning_tokens": 0,
+            "total_tokens": 44878,
+            "input_tokens_includes_cache": true
+          },
+          "runtime_cost_estimate_usd": 0.1318672,
+          "turns": 2,
+          "usage_complete": true
+        }
+      ],
+      "usage_complete": true
+    },
+    {
+      "station": "spec-writer",
+      "status": "executed",
+      "detail": "Executed by command; output written to runs/wo-gh-1/spec-writer.output.md",
+      "duration_ms": 229430.802,
+      "cost": null,
+      "artifacts": [
+        "runs/wo-gh-1/spec-writer.output.md"
+      ],
+      "configured_model": "claude-opus-5-5",
+      "executed_model": "claude-opus-5-5",
+      "executor": {
+        "kind": "command",
+        "detail": "python3"
+      },
+      "measured_tokens": 5928,
+      "budget": 48000,
+      "budget_action": "sent",
+      "usage": {
+        "input_tokens": 616629,
+        "output_tokens": 22939,
+        "cached_input_tokens": 555837,
+        "cache_creation_input_tokens": 60762,
+        "reasoning_tokens": 0,
+        "total_tokens": 639568,
+        "input_tokens_includes_cache": true
+      },
+      "cost_record": {
+        "measured": false,
+        "reason": "no price recorded for model 'claude-opus-5-5'"
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "succeeded",
+          "runtime": "claude",
+          "configured_model": "claude-opus-5-5",
+          "duration_ms": 229371.405,
+          "usage": {
+            "input_tokens": 616629,
+            "output_tokens": 22939,
+            "cached_input_tokens": 555837,
+            "cache_creation_input_tokens": 60762,
+            "reasoning_tokens": 0,
+            "total_tokens": 639568,
+            "input_tokens_includes_cache": true
+          },
+          "runtime_cost_estimate_usd": 0.8738774,
+          "turns": 15,
+          "usage_complete": true
+        }
+      ],
+      "usage_complete": true
+    },
+    {
+      "station": "test-writer",
+      "status": "executed",
+      "detail": "Executed by command; output written to runs/wo-gh-1/test-writer.output.md",
+      "duration_ms": 487949.454,
+      "cost": null,
+      "artifacts": [
+        "runs/wo-gh-1/test-writer.output.md"
+      ],
+      "configured_model": "claude-opus-5-5",
+      "executed_model": "claude-opus-5-5",
+      "executor": {
+        "kind": "command",
+        "detail": "python3"
+      },
+      "measured_tokens": 5234,
+      "budget": 48000,
+      "budget_action": "sent",
+      "usage": {
+        "input_tokens": 756655,
+        "output_tokens": 48617,
+        "cached_input_tokens": 672832,
+        "cache_creation_input_tokens": 83797,
+        "reasoning_tokens": 0,
+        "total_tokens": 805272,
+        "input_tokens_includes_cache": true
+      },
+      "cost_record": {
+        "measured": false,
+        "reason": "no price recorded for model 'claude-opus-5-5'"
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "succeeded",
+          "runtime": "claude",
+          "configured_model": "claude-opus-5-5",
+          "duration_ms": 487828.511,
+          "usage": {
+            "input_tokens": 756655,
+            "output_tokens": 48617,
+            "cached_input_tokens": 672832,
+            "cache_creation_input_tokens": 83797,
+            "reasoning_tokens": 0,
+            "total_tokens": 805272,
+            "input_tokens_includes_cache": true
+          },
+          "runtime_cost_estimate_usd": 1.5259954,
+          "turns": 14,
+          "usage_complete": true
+        }
+      ],
+      "usage_complete": true,
+      "red_check": {
+        "commands": [
+          "sh scripts/test.sh",
+          "node --check src/main.js",
+          "node --check src/road.js",
+          "node --check src/rider.js",
+          "node --check src/atmosphere.js"
+        ],
+        "exit_codes": [
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "red": true
+      }
+    },
+    {
+      "station": "builder",
+      "status": "executed",
+      "detail": "Executed by command; output written to runs/wo-gh-1/builder.output.md",
+      "duration_ms": 880594.617,
+      "cost": null,
+      "artifacts": [
+        "runs/wo-gh-1/builder.output.md"
+      ],
+      "configured_model": "claude-opus-5-5",
+      "executed_model": "claude-opus-5-5",
+      "executor": {
+        "kind": "command",
+        "detail": "python3"
+      },
+      "measured_tokens": 10108,
+      "budget": 48000,
+      "budget_action": "sent",
+      "usage": {
+        "input_tokens": 6325974,
+        "output_tokens": 61113,
+        "cached_input_tokens": 6180277,
+        "cache_creation_input_tokens": 145591,
+        "reasoning_tokens": 0,
+        "total_tokens": 6387087,
+        "input_tokens_includes_cache": true
+      },
+      "cost_record": {
+        "measured": false,
+        "reason": "no price recorded for model 'claude-opus-5-5'"
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "succeeded",
+          "runtime": "claude",
+          "configured_model": "claude-opus-5-5",
+          "duration_ms": 880470.763,
+          "usage": {
+            "input_tokens": 6325974,
+            "output_tokens": 61113,
+            "cached_input_tokens": 6180277,
+            "cache_creation_input_tokens": 145591,
+            "reasoning_tokens": 0,
+            "total_tokens": 6387087,
+            "input_tokens_includes_cache": true
+          },
+          "runtime_cost_estimate_usd": 3.186694400000001,
+          "turns": 56,
+          "usage_complete": true
+        }
+      ],
+      "usage_complete": true
+    },
+    {
+      "station": "checks-gate",
+      "status": "passed",
+      "detail": "Gate passed: 5 checks, protected paths: pass",
+      "duration_ms": 444.486,
+      "cost": null,
+      "artifacts": [
+        "runs/wo-gh-1/checks-gate.pre-review.output.md"
+      ],
+      "configured_model": "claude-opus-5-5",
+      "executed_model": null,
+      "executor": null,
+      "measured_tokens": 0,
+      "budget": 0,
+      "budget_action": "none",
+      "phase": "pre-review",
+      "commands": [
+        "sh scripts/test.sh",
+        "node --check src/main.js",
+        "node --check src/road.js",
+        "node --check src/rider.js",
+        "node --check src/atmosphere.js"
+      ],
+      "exit_codes": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "protected_paths": [
+        "anvil.json"
+      ],
+      "protected_path_verdict": "pass",
+      "protected_path_findings": [],
+      "gate_verdict": "pass",
+      "artifact_validation": {
+        "passed": true,
+        "report": "runs/wo-gh-1/builder.output.md",
+        "observed": "present",
+        "report_source": "station",
+        "required_literals": [
+          ".openspec/specs/cloud-pass-ride-feel/spec.md",
+          ".openspec/specs/cloud-pass-ride-feel.spec.yaml",
+          "cloud-pass-ride-feel",
+          "MengTo/Skills",
+          "MIT",
+          "140",
+          "1.2",
+          "12",
+          "1 + 0.72",
+          "0.30",
+          "34",
+          "920",
+          "425",
+          "tests/cloud-pass-checks.mjs",
+          "sh scripts/test.sh",
+          "Made with ANVIL, an open source software factory.",
+          "https://anvil.arananet.net"
+        ],
+        "missing_literals": [],
+        "findings": []
+      }
+    },
+    {
+      "station": "reviewer-spec",
+      "status": "executed",
+      "detail": "Executed by command; output written to runs/wo-gh-1/reviewer-spec.output.md",
+      "duration_ms": 67766.843,
+      "cost": null,
+      "artifacts": [
+        "runs/wo-gh-1/reviewer-spec.output.md"
+      ],
+      "configured_model": "claude-opus-5-5",
+      "executed_model": "claude-opus-5-5",
+      "executor": {
+        "kind": "command",
+        "detail": "python3"
+      },
+      "measured_tokens": 3335,
+      "budget": 48000,
+      "budget_action": "sent",
+      "usage": {
+        "input_tokens": 380685,
+        "output_tokens": 6644,
+        "cached_input_tokens": 324056,
+        "cache_creation_input_tokens": 56611,
+        "reasoning_tokens": 0,
+        "total_tokens": 387329,
+        "input_tokens_includes_cache": true
+      },
+      "cost_record": {
+        "measured": false,
+        "reason": "no price recorded for model 'claude-opus-5-5'"
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "succeeded",
+          "runtime": "claude",
+          "configured_model": "claude-opus-5-5",
+          "duration_ms": 67710.803,
+          "usage": {
+            "input_tokens": 380685,
+            "output_tokens": 6644,
+            "cached_input_tokens": 324056,
+            "cache_creation_input_tokens": 56611,
+            "reasoning_tokens": 0,
+            "total_tokens": 387329,
+            "input_tokens_includes_cache": true
+          },
+          "runtime_cost_estimate_usd": 0.48081820000000003,
+          "turns": 10,
+          "usage_complete": true
+        }
+      ],
+      "usage_complete": true
+    },
+    {
+      "station": "reviewer-security",
+      "status": "executed",
+      "detail": "Executed by command; output written to runs/wo-gh-1/reviewer-security.output.md",
+      "duration_ms": 27222.281,
+      "cost": null,
+      "artifacts": [
+        "runs/wo-gh-1/reviewer-security.output.md"
+      ],
+      "configured_model": "claude-opus-5-5",
+      "executed_model": "claude-opus-5-5",
+      "executor": {
+        "kind": "command",
+        "detail": "python3"
+      },
+      "measured_tokens": 4254,
+      "budget": 48000,
+      "budget_action": "sent",
+      "usage": {
+        "input_tokens": 132159,
+        "output_tokens": 2288,
+        "cached_input_tokens": 115514,
+        "cache_creation_input_tokens": 16635,
+        "reasoning_tokens": 0,
+        "total_tokens": 134447,
+        "input_tokens_includes_cache": true
+      },
+      "cost_record": {
+        "measured": false,
+        "reason": "no price recorded for model 'claude-opus-5-5'"
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "succeeded",
+          "runtime": "claude",
+          "configured_model": "claude-opus-5-5",
+          "duration_ms": 27164.716,
+          "usage": {
+            "input_tokens": 132159,
+            "output_tokens": 2288,
+            "cached_input_tokens": 115514,
+            "cache_creation_input_tokens": 16635,
+            "reasoning_tokens": 0,
+            "total_tokens": 134447,
+            "input_tokens_includes_cache": true
+          },
+          "runtime_cost_estimate_usd": 0.15207780000000004,
+          "turns": 5,
+          "usage_complete": true
+        }
+      ],
+      "usage_complete": true
+    },
+    {
+      "station": "reviewer-tests",
+      "status": "executed",
+      "detail": "Executed by command; output written to runs/wo-gh-1/reviewer-tests.output.md",
+      "duration_ms": 74418.275,
+      "cost": null,
+      "artifacts": [
+        "runs/wo-gh-1/reviewer-tests.output.md"
+      ],
+      "configured_model": "claude-opus-5-5",
+      "executed_model": "claude-opus-5-5",
+      "executor": {
+        "kind": "command",
+        "detail": "python3"
+      },
+      "measured_tokens": 4375,
+      "budget": 48000,
+      "budget_action": "sent",
+      "usage": {
+        "input_tokens": 468127,
+        "output_tokens": 7088,
+        "cached_input_tokens": 433230,
+        "cache_creation_input_tokens": 34871,
+        "reasoning_tokens": 0,
+        "total_tokens": 475215,
+        "input_tokens_includes_cache": true
+      },
+      "cost_record": {
+        "measured": false,
+        "reason": "no price recorded for model 'claude-opus-5-5'"
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "succeeded",
+          "runtime": "claude",
+          "configured_model": "claude-opus-5-5",
+          "duration_ms": 74357.852,
+          "usage": {
+            "input_tokens": 468127,
+            "output_tokens": 7088,
+            "cached_input_tokens": 433230,
+            "cache_creation_input_tokens": 34871,
+            "reasoning_tokens": 0,
+            "total_tokens": 475215,
+            "input_tokens_includes_cache": true
+          },
+          "runtime_cost_estimate_usd": 0.402865,
+          "turns": 14,
+          "usage_complete": true
+        }
+      ],
+      "usage_complete": true
+    },
+    {
+      "station": "reviewer-architecture",
+      "status": "executed",
+      "detail": "Executed by command; output written to runs/wo-gh-1/reviewer-architecture.output.md",
+      "duration_ms": 52709.612,
+      "cost": null,
+      "artifacts": [
+        "runs/wo-gh-1/reviewer-architecture.output.md"
+      ],
+      "configured_model": "claude-opus-5-5",
+      "executed_model": "claude-opus-5-5",
+      "executor": {
+        "kind": "command",
+        "detail": "python3"
+      },
+      "measured_tokens": 4348,
+      "budget": 48000,
+      "budget_action": "sent",
+      "usage": {
+        "input_tokens": 213139,
+        "output_tokens": 5002,
+        "cached_input_tokens": 177985,
+        "cache_creation_input_tokens": 35142,
+        "reasoning_tokens": 0,
+        "total_tokens": 218141,
+        "input_tokens_includes_cache": true
+      },
+      "cost_record": {
+        "measured": false,
+        "reason": "no price recorded for model 'claude-opus-5-5'"
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "succeeded",
+          "runtime": "claude",
+          "configured_model": "claude-opus-5-5",
+          "duration_ms": 52647.117,
+          "usage": {
+            "input_tokens": 213139,
+            "output_tokens": 5002,
+            "cached_input_tokens": 177985,
+            "cache_creation_input_tokens": 35142,
+            "reasoning_tokens": 0,
+            "total_tokens": 218141,
+            "input_tokens_includes_cache": true
+          },
+          "runtime_cost_estimate_usd": 0.31139500000000003,
+          "turns": 7,
+          "usage_complete": true
+        }
+      ],
+      "usage_complete": true
+    },
+    {
+      "station": "reviewer-design",
+      "status": "executed",
+      "detail": "Executed by command; output written to runs/wo-gh-1/reviewer-design.output.md",
+      "duration_ms": 24654.703,
+      "cost": null,
+      "artifacts": [
+        "runs/wo-gh-1/reviewer-design.output.md"
+      ],
+      "configured_model": "claude-opus-5-5",
+      "executed_model": "claude-opus-5-5",
+      "executor": {
+        "kind": "command",
+        "detail": "python3"
+      },
+      "measured_tokens": 12809,
+      "budget": 48000,
+      "budget_action": "sent",
+      "usage": {
+        "input_tokens": 139516,
+        "output_tokens": 2287,
+        "cached_input_tokens": 116248,
+        "cache_creation_input_tokens": 23260,
+        "reasoning_tokens": 0,
+        "total_tokens": 141803,
+        "input_tokens_includes_cache": true
+      },
+      "cost_record": {
+        "measured": false,
+        "reason": "no price recorded for model 'claude-opus-5-5'"
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "succeeded",
+          "runtime": "claude",
+          "configured_model": "claude-opus-5-5",
+          "duration_ms": 24583.303,
+          "usage": {
+            "input_tokens": 139516,
+            "output_tokens": 2287,
+            "cached_input_tokens": 116248,
+            "cache_creation_input_tokens": 23260,
+            "reasoning_tokens": 0,
+            "total_tokens": 141803,
+            "input_tokens_includes_cache": true
+          },
+          "runtime_cost_estimate_usd": 0.18532159999999998,
+          "turns": 4,
+          "usage_complete": true
+        }
+      ],
+      "usage_complete": true
+    },
+    {
+      "station": "reviewer-ux",
+      "status": "executed",
+      "detail": "Executed by command; output written to runs/wo-gh-1/reviewer-ux.output.md",
+      "duration_ms": 52899.57,
+      "cost": null,
+      "artifacts": [
+        "runs/wo-gh-1/reviewer-ux.output.md"
+      ],
+      "configured_model": "claude-opus-5-5",
+      "executed_model": "claude-opus-5-5",
+      "executor": {
+        "kind": "command",
+        "detail": "python3"
+      },
+      "measured_tokens": 5961,
+      "budget": 48000,
+      "budget_action": "sent",
+      "usage": {
+        "input_tokens": 211554,
+        "output_tokens": 4921,
+        "cached_input_tokens": 188994,
+        "cache_creation_input_tokens": 22546,
+        "reasoning_tokens": 0,
+        "total_tokens": 216475,
+        "input_tokens_includes_cache": true
+      },
+      "cost_record": {
+        "measured": false,
+        "reason": "no price recorded for model 'claude-opus-5-5'"
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "succeeded",
+          "runtime": "claude",
+          "configured_model": "claude-opus-5-5",
+          "duration_ms": 52836.376,
+          "usage": {
+            "input_tokens": 211554,
+            "output_tokens": 4921,
+            "cached_input_tokens": 188994,
+            "cache_creation_input_tokens": 22546,
+            "reasoning_tokens": 0,
+            "total_tokens": 216475,
+            "input_tokens_includes_cache": true
+          },
+          "runtime_cost_estimate_usd": 0.2490048,
+          "turns": 9,
+          "usage_complete": true
+        }
+      ],
+      "usage_complete": true
+    },
+    {
+      "station": "approver",
+      "status": "completed",
+      "detail": "Approver verdict: changes_requested",
+      "duration_ms": 0.05,
+      "cost": null,
+      "artifacts": [
+        "runs/wo-gh-1/report.json"
+      ],
+      "configured_model": "claude-fable-5-2",
+      "executed_model": null,
+      "executor": null,
+      "measured_tokens": 0,
+      "budget": 0,
+      "budget_action": "none"
+    },
+    {
+      "station": "triage-human",
+      "status": "not_run",
+      "detail": "The run ended before this station ran.",
+      "duration_ms": 0,
+      "cost": null,
+      "artifacts": [],
+      "configured_model": null,
+      "executed_model": null,
+      "executor": null
+    },
+    {
+      "station": "deployer",
+      "status": "not_run",
+      "detail": "The run ended before this station ran.",
+      "duration_ms": 0,
+      "cost": null,
+      "artifacts": [],
+      "configured_model": null,
+      "executed_model": null,
+      "executor": null
+    },
+    {
+      "station": "observer",
+      "status": "not_run",
+      "detail": "The run ended before this station ran.",
+      "duration_ms": 0,
+      "cost": null,
+      "artifacts": [],
+      "configured_model": null,
+      "executed_model": null,
+      "executor": null
+    }
+  ],
+  "verdict": "changes_requested",
+  "human_required": true,
+  "max_loopbacks": 2,
+  "loopbacks": 0,
+  "deployment_status": null,
+  "verify_results": [],
+  "risk_hints": [
+    "Gateway balance: Cloudflare AI Gateway Unified Billing was exhausted (HTTP 402 insufficient_balance from 2026-11-25T23:25Z) and Edu recharged it on 2026-11-27. The workflow's own Gateway smoke test step is the decisive verification and it covers both pinned Anthropic models, claude-opus-5-5 and claude-fable-5-2; if the smoke returns 402 the run stops before any station executes.",
+    "Fable routing: claude-fable-5-2 is pinned for approver and supervisor per decision 0012. The approver station is deterministic in the spine (it aggregates reviews, it is not dispatched), and the supervisor runs between runs, so no pipeline station dispatches fable through tools/dispatch_station.py, whose known-model list is claude-opus-5-5 and claude-sonnet-5-5. The gateway smoke still tests the fable route explicitly.",
+    "Station wrappers seeded by the operator at filing from the pinned factory ref 13244db35475b9a19dbd041bc69cf6487d806a45: tools/dispatch_station.py, tools/claude_station.py and tools/copilot_runtime.py (byte-identical to the pin, imports verified locally against the pinned factory). A run fired without copilot_runtime.py dies at import, as ascii-aurora did.",
+    "Camera ownership: the rider module owns FOV and camera pose for combat feel; a fisheye implementation that accumulates pose error or changes w = 0 behaviour breaks moto-punch-combat and absurd-physics-engine criteria.",
+    "Performance: absurd-physics-engine requires 60 fps with 6 tumbling cars; the particle pool caps (920 desktop, 425 smaller) and single instanced draw are spec criteria, not suggestions."
+  ],
+  "decision": {
+    "approver": {
+      "reviews_counted": [
+        {
+          "station": "reviewer-spec",
+          "verdict": "pass"
+        },
+        {
+          "station": "reviewer-security",
+          "verdict": "pass"
+        },
+        {
+          "station": "reviewer-tests",
+          "verdict": "changes_requested"
+        },
+        {
+          "station": "reviewer-architecture",
+          "verdict": "changes_requested"
+        },
+        {
+          "station": "reviewer-design",
+          "verdict": "changes_requested"
+        },
+        {
+          "station": "reviewer-ux",
+          "verdict": "changes_requested"
+        }
+      ],
+      "reviews_expected": [
+        "reviewer-spec",
+        "reviewer-security",
+        "reviewer-tests",
+        "reviewer-architecture",
+        "reviewer-design",
+        "reviewer-ux"
+      ],
+      "rule": "Reviewers reviewer-tests, reviewer-architecture, reviewer-design, reviewer-ux requested changes.",
+      "reviews_uncounted": []
+    },
+    "human_gate": {
+      "required": true,
+      "rule": "Owner ruling needed: reviewer-ux put a question only the owner can settle, so the run stopped without a loopback and the human gate stays closed until the owner answers.",
+      "hints_matched": []
+    }
+  },
+  "warnings": [
+    "Missing design system: This pipeline includes interface-producing stations, but the project has no design/DESIGN.md. Define the design system to enable design review.",
+    "No reference anchors: This visual run has no reference anchors. The review will proceed under the charter floor alone."
+  ],
+  "astra_measured_tokens_total": 22917,
+  "base_ref": "595f2cd1bff43f4c2b0a3003755345c691a541f5",
+  "evidence": [],
+  "cost": {
+    "total": 0,
+    "measured_steps": 0,
+    "unmeasured_steps": 10
+  },
+  "practices": {
+    "resolved": {
+      "intake": [],
+      "spec-writer": [],
+      "test-writer": [],
+      "builder": [],
+      "checks-gate": [],
+      "reviewer-spec": [],
+      "reviewer-security": [],
+      "reviewer-tests": [],
+      "reviewer-architecture": [],
+      "reviewer-design": [],
+      "reviewer-ux": [],
+      "approver": [],
+      "triage-human": [],
+      "deployer": [],
+      "observer": []
+    },
+    "excluded_topics": [],
+    "active_count": 0
+  },
+  "skills": {
+    "resolved": {
+      "intake": [],
+      "spec-writer": [
+        "architecture-fundamentals",
+        "game-design-feel",
+        "spec-writing"
+      ],
+      "test-writer": [
+        "game-engineering",
+        "test-design"
+      ],
+      "builder": [
+        "architecture-fundamentals",
+        "game-design-feel",
+        "game-engineering",
+        "image-to-code",
+        "implementation-craft",
+        "security-baseline"
+      ],
+      "checks-gate": [],
+      "reviewer-spec": [],
+      "reviewer-security": [
+        "security-baseline"
+      ],
+      "reviewer-tests": [
+        "test-design"
+      ],
+      "reviewer-architecture": [
+        "architecture-fundamentals"
+      ],
+      "reviewer-design": [
+        "image-to-code"
+      ],
+      "reviewer-ux": [],
+      "approver": [],
+      "triage-human": [],
+      "deployer": [],
+      "observer": []
+    },
+    "disabled": [],
+    "catalog_count": 18,
+    "signals": {
+      "surfaces": [
+        "ui"
+      ],
+      "product_types": [
+        "game"
+      ],
+      "kinds": [
+        "feature"
+      ]
+    }
+  },
+  "token_usage": {
+    "input_tokens": 9288674,
+    "output_tokens": 161541,
+    "cached_input_tokens": 8786254,
+    "cache_creation_input_tokens": 502166,
+    "reasoning_tokens": 0,
+    "total_tokens": 9450215,
+    "measured_calls": 10,
+    "unmeasured_calls": 0,
+    "calls": 10,
+    "retries": 0,
+    "complete": true,
+    "by_station": {
+      "intake": {
+        "calls": 1,
+        "measured_calls": 1,
+        "total_tokens": 44878
+      },
+      "spec-writer": {
+        "calls": 1,
+        "measured_calls": 1,
+        "total_tokens": 639568
+      },
+      "test-writer": {
+        "calls": 1,
+        "measured_calls": 1,
+        "total_tokens": 805272
+      },
+      "builder": {
+        "calls": 1,
+        "measured_calls": 1,
+        "total_tokens": 6387087
+      },
+      "reviewer-spec": {
+        "calls": 1,
+        "measured_calls": 1,
+        "total_tokens": 387329
+      },
+      "reviewer-security": {
+        "calls": 1,
+        "measured_calls": 1,
+        "total_tokens": 134447
+      },
+      "reviewer-tests": {
+        "calls": 1,
+        "measured_calls": 1,
+        "total_tokens": 475215
+      },
+      "reviewer-architecture": {
+        "calls": 1,
+        "measured_calls": 1,
+        "total_tokens": 218141
+      },
+      "reviewer-design": {
+        "calls": 1,
+        "measured_calls": 1,
+        "total_tokens": 141803
+      },
+      "reviewer-ux": {
+        "calls": 1,
+        "measured_calls": 1,
+        "total_tokens": 216475
+      }
+    },
+    "by_model": {
+      "claude-opus-5-5": {
+        "calls": 10,
+        "measured_calls": 10,
+        "total_tokens": 9450215
+      }
+    }
+  },
+  "efficiency": {
+    "limits": {
+      "max_packet_tokens": 48000,
+      "max_runtime_turns": 100,
+      "tool_output_tokens": 2000,
+      "max_agent_calls": 16,
+      "max_run_tokens": 15000000,
+      "require_usage": false
+    },
+    "stopped": false
+  },
+  "run_id": "ae1f3489dedd4075aef2c9f36c6c7632",
+  "checkpoint": {
+    "last_completed_station": "approver",
+    "elapsed_ms": 1906591.539,
+    "usage_so_far": {
+      "input_tokens": 9288674,
+      "output_tokens": 161541,
+      "cached_input_tokens": 8786254,
+      "cache_creation_input_tokens": 502166,
+      "reasoning_tokens": 0,
+      "total_tokens": 9450215,
+      "measured_calls": 10,
+      "unmeasured_calls": 0,
+      "calls": 10,
+      "retries": 0,
+      "complete": true,
+      "by_station": {
+        "intake": {
+          "calls": 1,
+          "measured_calls": 1,
+          "total_tokens": 44878
+        },
+        "spec-writer": {
+          "calls": 1,
+          "measured_calls": 1,
+          "total_tokens": 639568
+        },
+        "test-writer": {
+          "calls": 1,
+          "measured_calls": 1,
+          "total_tokens": 805272
+        },
+        "builder": {
+          "calls": 1,
+          "measured_calls": 1,
+          "total_tokens": 6387087
+        },
+        "reviewer-spec": {
+          "calls": 1,
+          "measured_calls": 1,
+          "total_tokens": 387329
+        },
+        "reviewer-security": {
+          "calls": 1,
+          "measured_calls": 1,
+          "total_tokens": 134447
+        },
+        "reviewer-tests": {
+          "calls": 1,
+          "measured_calls": 1,
+          "total_tokens": 475215
+        },
+        "reviewer-architecture": {
+          "calls": 1,
+          "measured_calls": 1,
+          "total_tokens": 218141
+        },
+        "reviewer-design": {
+          "calls": 1,
+          "measured_calls": 1,
+          "total_tokens": 141803
+        },
+        "reviewer-ux": {
+          "calls": 1,
+          "measured_calls": 1,
+          "total_tokens": 216475
+        }
+      },
+      "by_model": {
+        "claude-opus-5-5": {
+          "calls": 10,
+          "measured_calls": 10,
+          "total_tokens": 9450215
+        }
+      }
+    }
+  },
+  "exit_status": "owner_ruling_needed",
+  "termination_reason": "approver verdict changes_requested; owner ruling needed, no loopback made: reviewer-ux asks: The quality section can't pass because the project has no design system stating observable game quality criteria (design/DESIGN.md, design/tokens.json), and this order doesn't authorize writing to design/. Options: (a) the owner authors or authorizes a design system with stated game quality criteria in a separate order, then this review re-runs; (b) the owner accepts this brownfield run without a stated quality standard and records that decision; (c) the owner extends this order's write set to include design/. The compliance findings (in-game lens hint, lens state or reset affordance, direction copy, reduced-motion streaks) can be fixed by the builder within this order and are not part of this ruling.",
+  "owner_rulings": [
+    {
+      "station": "reviewer-ux",
+      "question": "The quality section can't pass because the project has no design system stating observable game quality criteria (design/DESIGN.md, design/tokens.json), and this order doesn't authorize writing to design/. Options: (a) the owner authors or authorizes a design system with stated game quality criteria in a separate order, then this review re-runs; (b) the owner accepts this brownfield run without a stated quality standard and records that decision; (c) the owner extends this order's write set to include design/. The compliance findings (in-game lens hint, lens state or reset affordance, direction copy, reduced-motion streaks) can be fixed by the builder within this order and are not part of this ruling."
+    }
+  ],
+  "next_human_action": "Answer the owner ruling questions listed in this report, then refile or amend the work order and run the line again."
+}

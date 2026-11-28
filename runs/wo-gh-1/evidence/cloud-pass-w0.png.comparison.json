@@ -1,0 +1,21 @@
+{
+  "output": "runs/wo-gh-1/evidence/cloud-pass-w0.png",
+  "anchor_cited": "runs/wo-gh-1/evidence/cloud-pass-baseline.png",
+  "criteria_checked": [
+    "stated standard (project design system)",
+    "hierarchy and readability of play layer vs background",
+    "HUD legibility",
+    "framing vs baseline"
+  ],
+  "gaps": [
+    {
+      "criterion": "hierarchy and readability of play layer vs background",
+      "description": "The near vista ridge (dark) sits behind fogged roadside trees, so trees read as lighter purple against the ridge instead of black against the red glow in the baseline; the horizon glow band is partly covered by the silhouettes."
+    },
+    {
+      "criterion": "stated standard (project design system)",
+      "description": "No design/DESIGN.md exists in this repo, so the charter's stated standard cannot be checked; judged against the baseline look only."
+    }
+  ],
+  "statement": "Gaps identified: Framing matches cloud-pass-baseline.png: horizon line, road vanishing point, cockpit, handlebar and HUD positions are identical. New vista silhouettes (mountains, skyline) read at the horizon below the glow; cloud sheets darken the upper sky; particles are faint and sit behind the play layer."
+}

@@ -1,2 +1,78 @@
- .anvil-factory | 1 +
- 1 file changed, 1 insertion(+)
+ .openspec/specs/cloud-pass-ride-feel.spec.yaml     | 530 +++++++++--
+ .openspec/specs/cloud-pass-ride-feel/spec.md       | 491 ++++++++--
+ README.md                                          |  12 +-
+ runs/wo-gh-1/builder.output.md                     |  97 ++
+ runs/wo-gh-1/builder.output.md.usage.json          |  36 +
+ runs/wo-gh-1/builder.packet.md                     | 411 +++++++++
+ runs/wo-gh-1/builder.transcript.md                 |  34 +
+ runs/wo-gh-1/capture_failure.txt                   |   1 +
+ runs/wo-gh-1/checks-gate.pre-review.output.md      |  87 ++
+ runs/wo-gh-1/envelopes/approver.envelope.json      |  10 +
+ runs/wo-gh-1/envelopes/builder.envelope.json       |  33 +
+ runs/wo-gh-1/envelopes/checks-gate.envelope.json   |  60 ++
+ runs/wo-gh-1/envelopes/intake.envelope.json        |  15 +
+ .../envelopes/reviewer-architecture.envelope.json  |  48 +
+ .../envelopes/reviewer-design.envelope.json        |  40 +
+ .../envelopes/reviewer-security.envelope.json      |  46 +
+ runs/wo-gh-1/envelopes/reviewer-spec.envelope.json |  55 ++
+ .../wo-gh-1/envelopes/reviewer-tests.envelope.json |  47 +
+ runs/wo-gh-1/envelopes/reviewer-ux.envelope.json   |  39 +
+ runs/wo-gh-1/envelopes/spec-writer.envelope.json   |  33 +
+ runs/wo-gh-1/envelopes/test-writer.envelope.json   |  33 +
+ runs/wo-gh-1/events.jsonl                          |  14 +
+ runs/wo-gh-1/evidence/cloud-pass-baseline.png      | Bin 0 -> 185467 bytes
+ runs/wo-gh-1/evidence/cloud-pass-fisheye.png       | Bin 0 -> 266704 bytes
+ .../cloud-pass-fisheye.png.comparison.json         |  21 +
+ runs/wo-gh-1/evidence/cloud-pass-side-by-side.png  | Bin 0 -> 383692 bytes
+ runs/wo-gh-1/evidence/cloud-pass-sunset.png        | Bin 0 -> 256421 bytes
+ .../evidence/cloud-pass-sunset.png.comparison.json |  17 +
+ runs/wo-gh-1/evidence/cloud-pass-w0.png            | Bin 0 -> 245292 bytes
+ .../evidence/cloud-pass-w0.png.comparison.json     |  21 +
+ runs/wo-gh-1/intake.output.md                      |   8 +
+ runs/wo-gh-1/intake.output.md.usage.json           |  36 +
+ runs/wo-gh-1/intake.packet.md                      | 118 +++
+ runs/wo-gh-1/report.json                           | 992 +++++++++++++++++++++
+ runs/wo-gh-1/report.md                             |  51 ++
+ runs/wo-gh-1/reviewer-architecture.output.md       |  25 +
+ .../reviewer-architecture.output.md.usage.json     |  36 +
+ runs/wo-gh-1/reviewer-architecture.packet.md       | 148 +++
+ runs/wo-gh-1/reviewer-architecture.review.json     |  15 +
+ runs/wo-gh-1/reviewer-design.output.md             |   9 +
+ runs/wo-gh-1/reviewer-design.output.md.usage.json  |  36 +
+ runs/wo-gh-1/reviewer-design.packet.md             | 678 ++++++++++++++
+ runs/wo-gh-1/reviewer-design.review.json           |  20 +
+ runs/wo-gh-1/reviewer-security.output.md           |  10 +
+ .../wo-gh-1/reviewer-security.output.md.usage.json |  36 +
+ runs/wo-gh-1/reviewer-security.packet.md           | 143 +++
+ runs/wo-gh-1/reviewer-security.review.json         |  13 +
+ runs/wo-gh-1/reviewer-spec.output.md               |  13 +
+ runs/wo-gh-1/reviewer-spec.output.md.usage.json    |  36 +
+ runs/wo-gh-1/reviewer-spec.packet.md               | 104 +++
+ runs/wo-gh-1/reviewer-spec.review.json             |  22 +
+ runs/wo-gh-1/reviewer-tests.output.md              |  23 +
+ runs/wo-gh-1/reviewer-tests.output.md.usage.json   |  36 +
+ runs/wo-gh-1/reviewer-tests.packet.md              | 148 +++
+ runs/wo-gh-1/reviewer-tests.review.json            |  14 +
+ runs/wo-gh-1/reviewer-ux.output.md                 |  21 +
+ runs/wo-gh-1/reviewer-ux.output.md.usage.json      |  36 +
+ runs/wo-gh-1/reviewer-ux.packet.md                 | 266 ++++++
+ runs/wo-gh-1/reviewer-ux.review.json               |  26 +
+ runs/wo-gh-1/routing.json                          |  95 ++
+ runs/wo-gh-1/spec-writer.output.md                 |  25 +
+ runs/wo-gh-1/spec-writer.output.md.usage.json      |  36 +
+ runs/wo-gh-1/spec-writer.packet.md                 | 194 ++++
+ runs/wo-gh-1/state.json                            | 120 +++
+ runs/wo-gh-1/swimlane.md                           |  30 +
+ runs/wo-gh-1/test-writer.output.md                 |  57 ++
+ runs/wo-gh-1/test-writer.output.md.usage.json      |  36 +
+ runs/wo-gh-1/test-writer.packet.md                 | 167 ++++
+ scripts/test.sh                                    |   8 +-
+ src/atmosphere.js                                  | 522 +++++++++++
+ src/main.js                                        | 163 +++-
+ src/rider.js                                       | 166 +++-
+ status/index.html                                  | 141 +++
+ status/usage.json                                  | 737 +++++++++++++++
+ tests/cloud-pass-checks.mjs                        | 792 ++++++++++++++++
+ tools/__pycache__/copilot_runtime.cpython-312.pyc  | Bin 0 -> 9203 bytes
+ work_orders/wo-gh-1.json                           |  49 +
+ 77 files changed, 8484 insertions(+), 204 deletions(-)

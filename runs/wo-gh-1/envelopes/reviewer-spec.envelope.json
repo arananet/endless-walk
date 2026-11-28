@@ -1,0 +1,55 @@
+{
+  "schema": "anvil/envelope@1",
+  "from_station": "reviewer-spec",
+  "to_station": "reviewer-security",
+  "work_order_id": "wo-gh-1",
+  "artifact_path": "runs/wo-gh-1/reviewer-spec.output.md",
+  "status": "executed",
+  "created_at": "2026-11-28T06:53:42.130229+00:00",
+  "usage": {
+    "input_tokens": 380685,
+    "output_tokens": 6644,
+    "cached_input_tokens": 324056,
+    "cache_creation_input_tokens": 56611,
+    "reasoning_tokens": 0,
+    "total_tokens": 387329,
+    "input_tokens_includes_cache": true
+  },
+  "tokens": {
+    "input_tokens": 380685,
+    "output_tokens": 6644,
+    "cached_input_tokens": 324056,
+    "cache_creation_input_tokens": 56611,
+    "reasoning_tokens": 0,
+    "total_tokens": 387329,
+    "input_tokens_includes_cache": true
+  },
+  "review": {
+    "station": "reviewer-spec",
+    "verdict": "pass",
+    "findings": [
+      "Suite re-run by this reviewer: sh scripts/test.sh exits 0, 'cloud-pass checks: 37 total, 36 passed, 0 failed, 1 skipped' (the skip is the S2.1 base-ref compare, which runs only with ANVIL_WORK_ORDER_ID=wo-gh-1), ALL CHECKS PASSED.",
+      "C1/R1 met: src/rider.js keeps one travel station (this.travel += this.speed * dt). z is a getter returning -travel, and rider.distance and the z -= advance are removed. In src/main.js, score uses travel - travelBefore, and #go-distance and aggression read rider.travel. The only speed * dt distance accumulator in the touched modules is the travel advance (S1.3 inspection confirmed).",
+      "C2/R2 met: git diff shows no change to src/road.js, src/physics.js, src/traffic.js, src/splats.js, src/rng.js, package.json, anvil.json or index.html.",
+      "C3, C4 and C5 met: src/atmosphere.js vistaOffset implements x = 1.2*(1-cos a), z = 12*sin a, a = 2pi*(t % 140)/140, driven by gameTime. Only the 'landscape' Group receives the offset. The rings sit at 340 to 840 m, inside the spec's 300 to 880 m band. Road, traffic and splats are not children of that group.",
+      "C6 met: the wheel listener is registered with passive false. An unmodified wheel gives deltaY*0.001 and calls preventDefault, while ctrl, meta, alt or shift returns early with no preventDefault. Minus/NumpadSubtract give +0.1 and Equal/NumpadAdd give -0.1. Pinch gives base + (d0-d)/400. All of these are clamped to 0..1 and gated by lensEnabled, which is true only while playing. The ease uses rawDt with tau 0.15. One-touch steering and tap punching are unchanged.",
+      "C7 met: lensPose divides the anchor-to-camera vector by spread = 1 + 0.72*w and multiplies tan(fov/2) by spread. The added NDC shift fills the gap where S7.2's optical anchor check would otherwise fail because the anchor sits below the axis. The handlebar's projected size is preserved. The cockpit stays parented to the untouched rider camera, so it keeps its saved world pose under lensCam.",
+      "C8 met: the final pass GLSL samples at center + d*(1+curve*r2)/(1+curve) with curve = 0.30*w*w and aspect-corrected r2. center is the anchor's projected position. The overscan, computed from the four corner samples, widens lensCam's frustum and sizes the target, mapping output uv to source uv as (s-0.5)/overscan+0.5.",
+      "C9 met: at w < 1e-4 renderFrame calls renderer.render(scene, camera) directly. When w > 0, a separate lensCam is rebuilt from camera.position, quaternion and fov every frame. The rider camera and cockpit are never written, so input cannot accumulate camera error. The fovKick, trauma and wipeout code in rider.js is untouched.",
+      "C10 met: the HUD stays HTML over the canvas, and the post pass only draws the WebGL frame.",
+      "C11 met: one InstancedMesh is allocated once in the constructor, with 920 instances on desktop or 425 on a coarse pointer or a screen side under 768. The material has depthTest true and depthWrite false. The builder measured exactly +1 draw call in the browser.",
+      "C12 and C13 met: u = ((s % 34)+34)%34 and z = rider.z + u - 24. Height is road.heightAt at the displaced x and z. wrapFade and depthFade match the spec breakpoints. sideOffset uses hashInts(i, lap) with lap = floor(s/34). Streaks use the previous and current view-projection matrices of the camera actually rendering, captured in onBeforeRender. resetHistory runs on restart(), on startDying() and on a jump of more than 34 units.",
+      "C14 met: sunState direction and color objects are shared by reference with the sky, cloud and particle uniforms, and the DirectionalLight's color is the sunState.color object. Light direction is recomputed from sunState.direction each playing frame through placeSun; the spec says 'by reference', and S14.1's same-direction requirement holds (builder measured 2.2e-16). There are two depth-tested cloud sheets with per-layer exp(-density*stepLength). The default preset reproduces 0xff9a5c and the (-60, 35, 80) offset. setTimeOfDay and ?tod=sunset are implemented.",
+      "Evidence gap for the gate (not a code deviation): S14.3's splat occlusion part was not captured, because splats/manifest.json returns 404 under a root static server, and that fix is outside the write set. The sunset palette capture exists.",
+      "Evidence gap for the gate (not a code deviation): C15 is NOT RUN, as S15.1 permits when no GPU is available. The relative SwiftShader numbers (w = 0 about 1.35x baseline, w = 1 about 3.6x, from a 4x MSAA half-float overscan target) mean the 16.7 ms / 20 ms floor needs a real GPU measurement before approval can rely on it.",
+      "Minor and allowed by the spec: w keeps whatever value it had through the wipeout, game over and the next run's start, because input is disabled but neither lensTarget nor lensW is reset. C9's guarantee only covers w = 0, so this does not violate it. The owner may want lensTarget reset on restart.",
+      "R16, R17 and R18 met: scripts/test.sh runs tests/cloud-pass-checks.mjs and its em dash scan includes both spec files, tests and .mjs files. README contains '[Made with ANVIL, an open source software factory.](https://anvil.arananet.net)' and the MengTo/Skills MIT credit. No U+2013 or U+2014 appears in the write set, and no dependency or build step was added."
+    ]
+  },
+  "configured_model": "claude-opus-5-5",
+  "executor": {
+    "kind": "command",
+    "detail": "python3"
+  },
+  "executed_model": "claude-opus-5-5"
+}
