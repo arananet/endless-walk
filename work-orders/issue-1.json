@@ -72,9 +72,7 @@
   "spec_path": ".openspec/specs/cloud-pass-ride-feel/spec.md",
   "status": "new",
   "surfaces": [
-    "ui",
-    "gameplay-feel",
-    "rendering"
+    "ui"
   ],
   "title": "Cloud Pass ride feel for Punch Rider: endless parallax vista loop, rider-locked fisheye dolly zoom, particles and shared-sun sky"
 }
