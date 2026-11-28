@@ -11,7 +11,7 @@ Outcome: accepted
 
 Risk: medium
 
-Surfaces: ui
+Surfaces: ui, content
 
 ## Routing
 
@@ -29,7 +29,7 @@ Surfaces: ui
 
 Verdict: changes_requested
 
-Reviewers reviewer-tests, reviewer-architecture, reviewer-design, reviewer-ux requested changes.
+Reviewer reviewer-design requested changes.
 
 ## Steps
 
@@ -45,7 +45,8 @@ Reviewers reviewer-tests, reviewer-architecture, reviewer-design, reviewer-ux re
 - reviewer-design: executed
 - reviewer-ux: executed
 - approver: completed
-- triage-human: not_run
-- deployer: not_run
-- observer: not_run
+- approver: loopback
+- triage-human: completed
+- deployer: packet_ready
+- observer: executed
 

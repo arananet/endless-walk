@@ -104,7 +104,10 @@ export function anchorNdc(fov, aspect) {
 
 // Barrel distortion sample position (ported from MengTo/Skills, MIT):
 // sample = center + delta * (1 + curve * r2) / (1 + curve), with r2 in
-// aspect-corrected uv units. The GLSL in main.js mirrors this; keep in sync.
+// aspect-corrected uv units. This module is the one source of the barrel
+// formula (spec R8, decision 0001): barrelSample() is the CPU form used for
+// overscan, LENS_PASS_FRAG below is the GPU form main.js renders with, and
+// tests/cloud-pass-checks.mjs checks the two against one reference.
 export function barrelSample(uv, center, curve, aspect) {
   const dx = uv.x - center.x;
   const dy = uv.y - center.y;
@@ -112,6 +115,23 @@ export function barrelSample(uv, center, curve, aspect) {
   const k = (1 + curve * r2) / (1 + curve);
   return { x: center.x + dx * k, y: center.y + dy * k };
 }
+
+// Final-pass fragment shader for the rider-locked fisheye (R8). The source
+// is the overscanned render target, so output uv s maps to source uv
+// (s - 0.5) / overscan + 0.5. Tone mapping and colour space conversion run
+// here because the scene was rendered into a linear half-float target.
+export const LENS_PASS_FRAG = `
+  uniform sampler2D tSource; uniform vec2 center; uniform float curve;
+  uniform float aspect; uniform float overscan;
+  varying vec2 vUv;
+  void main() {
+    vec2 d = vUv - center;
+    float r2 = d.x * aspect * d.x * aspect + d.y * d.y;
+    vec2 s = center + d * (1.0 + curve * r2) / (1.0 + curve);
+    gl_FragColor = texture2D(tSource, (s - 0.5) / overscan + 0.5);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }`;
 
 // Overscan factor o >= 1: the render target covers uv in
 // [0.5 - o/2, 0.5 + o/2] on both axes, enough for every output corner.
@@ -239,6 +259,8 @@ export class Rider {
       // lens keys repeat while held; combat keys below do not
       if (e.code === 'Minus' || e.code === 'NumpadSubtract') this.nudgeLens(LENS_KEY_STEP);
       if (e.code === 'Equal' || e.code === 'NumpadAdd') this.nudgeLens(-LENS_KEY_STEP);
+      // lens reset (R6): w eases back to 0, then main.js renders directly
+      if ((e.code === 'Digit0' || e.code === 'Numpad0') && this.lensEnabled) this.lensTarget = 0;
       if (e.repeat) return;
       this.keys[e.code] = true;
       if (e.code === 'KeyQ') this.tryPunch(-1);

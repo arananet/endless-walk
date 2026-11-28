@@ -7,26 +7,25 @@ Attempt: 1
 Exit code: 0
 Output:
 ```
-SS S7.2 dolly zoom: spread 1, 1.18, 1.36, 1.54, 1.72 and anchor NDC fixed within 1e-6 (optical anchor)
-PASS S7.3 dolly zoom: savedFov 82 (punch kick) at w 1 keeps render fov finite and below 179
-PASS S8.1 barrel pass: curve 0, 0.01875, 0.075, 0.16875, 0.30 and all four corners inside the overscan
-PASS S8.2 barrel pass: output uv at the center samples the center (anchored on the rider subject)
-PASS S9.1 w 0 unchanged: lensPose(saved, 0) returns the saved pose bit-identical and never mutates it
-PASS S9.2 no accumulated error: 1000 random-w frames then easing to 0 leave the next pose identical to a no-input run
-PASS S11.1 particle pool: 920 on desktop, 425 on a smaller device (coarse pointer or min side < 768)
-PASS S11.2 particle pool (inspection part): one InstancedMesh, depthTest true, depthWrite false in atmosphere.js
-PASS S12.1 corridor recycling: positive modulo maps -5 to 29 and 69 to 1 over the 34 unit corridor
-PASS S12.2 wrap visibility: alpha 0 at u 0 and 34 (and 1e-6 inside), 1 at u 17 with camera depth 10
-PASS S12.3 depth fade: alpha 0 at camera depth 0.2 and 30; ramps 0.3..1.5 and 18..24
-PASS S13.1 wrap reseed: >= 99% of 920 particles change sideways offset from lap k to k+1; same (i, lap) repeats
-PASS S13.2 history reset: a 100 unit travel jump forces reset, a normal frame does not; restart resets history
+nit travel jump forces reset, a normal frame does not; restart resets history
 PASS S14.1 shared sun: setTimeOfDay mutates one sunState in place; default matches the current palette
 PASS S14.2 cloud transmittance: 4 steps of 0.5 at density 0.8 multiply to exp(-1.6)
 PASS S16.1 wiring: scripts/test.sh runs these checks and scans the new spec files and tests for dashes
 PASS S16.2 self test: a copy of src with VISTA_PERIOD 139 makes these checks exit non-zero
 PASS S17.1 README: ANVIL attribution link and MengTo/Skills MIT credit
 PASS S18.1 guardrails: no npm dependencies, no bundler config, no em or en dash in the write set
-cloud-pass checks: 37 total, 37 passed, 0 failed, 0 skipped
+PASS S6.6 lens reset: Digit0 and Numpad0 set lensTarget 0 while playing; w eases from 0.7 below 1e-4 in 1.5 s and main.js then renders directly
+PASS S8.4 one barrel source: LENS_PASS_FRAG in rider.js carries the sampling line once, main.js imports it, barrelSample matches the reference
+PASS S8.4 mutation probe: LENS_PASS_FRAG changed to (1.0 + 2.0 * curve * r2) turns the suite red
+PASS S11.2 particle material: the pool InstancedMesh material has depthTest true and depthWrite false
+PASS S11.3 mutation probes: particle depthWrite true or depthTest false fails S11.2; sky and cloud materials changed do not
+PASS S13.3 reduced motion: streak length 0 under prefers-reduced-motion, 0.05 otherwise; a change event flips it
+PASS S17.1 README lens copy: direction sentence, pinch line and 0 reset present; old ambiguous wording gone
+PASS S19.1 in-game lens copy: #hint and the start card .keys teach widen, narrow and reset
+PASS S19.2 existing copy kept: steer, punch, pause, hits and near miss text still present
+PASS R19 hint layout: #hint keeps 12px and pointer-events none, wraps (white-space normal) inside calc(100vw - 24px)
+PASS S20.1 decision record: 0001 records lensPose, LENS_PASS_FRAG, sunState and setTimeOfDay with context, decision, consequences
+cloud-pass checks: 48 total, 48 passed, 0 failed, 0 skipped
 == no em dashes ==
 ok: no em dashes
 ALL CHECKS PASSED

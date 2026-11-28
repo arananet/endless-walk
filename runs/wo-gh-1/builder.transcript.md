@@ -1,34 +1,27 @@
-The Cloud Pass ride feel is built. All 15 spec criteria are met except C15, the 60 fps performance check, which I couldn't run without a GPU. It also looks like a real performance cost; details below.
+I've made all four loopback fixes (L1 to L4) and written the builder report to `runs/wo-gh-1/builder.output.md`. `sh scripts/test.sh` passes: 48 checks, 47 passed, 1 skipped, ALL CHECKS PASSED. With `ANVIL_WORK_ORDER_ID=wo-gh-1` set, all 48 pass. All four `node --check` commands pass. No test was edited, and nothing was created under `design/`.
 
-**Checks**
-- `sh scripts/test.sh` passes with `cloud-pass checks: 37 total, 36 passed, 0 failed, 1 skipped`. The skipped one compares road chunk generation against the base commit and only runs when `ANVIL_WORK_ORDER_ID=wo-gh-1` is set; with it set, all 37 pass.
-- All four `node --check` commands pass.
-- No test was edited and no file outside the allowed write set was touched. The full report, with the C1 to C15 table and every required literal, is in `runs/wo-gh-1/builder.output.md`.
+**What changed:**
+- **L1 (particle depth check):** no source change was needed. The particle material was already correct, and the test-writer's new check reads the flags off that material directly. The mutation probes pass: breaking the particle material fails the check, while changing the sky or cloud materials does not.
+- **L2 and L3 (one home for the barrel formula):** `src/rider.js` now exports the final-pass shader as `LENS_PASS_FRAG`, next to `barrelSample()`. `src/main.js` imports it and no longer has its own copy. A test that alters the shader line turns the suite red. Decision record `brain/decisions/0001-cloud-pass-lens-and-shared-sun.md` covers the lens and shared-sun choices and their trade-offs.
+- **L4 (UX):**
+  - The 0 key (main row or numpad) now resets the lens to normal, but only while riding.
+  - The in-game hint, the start card and `README.md` now say which input does which: Minus or wheel down widens the fisheye, Equal/plus or wheel up narrows it.
+  - The hint now wraps instead of running off narrow screens.
+  - With the OS "reduce motion" setting on, particles show as dots instead of streaks, and changing the setting takes effect mid-ride without a reload.
 
-**What changed**
-- **`src/rider.js`:**
-  - **Travel:** one `travel` value advanced once per frame; `rider.z` is now derived from it, and the old `distance` counter is gone.
-  - **Lens:** the zoom and distortion maths, plus the controls: mouse wheel (left to the browser when Ctrl, Cmd, Alt or Shift is held), Minus/Equal keys, and two-finger pinch, all only while riding.
-  - Field of view, punch kick, shake and wipeout code are untouched.
-- **`src/atmosphere.js` (new):** the 140 s vista loop on one landscape group, a single pool of 920 particles (425 on small or touch screens) with motion streaks, a sky with two cloud layers, and one shared sun with a `default` and a `sunset` preset.
-- **`src/main.js`:**
-  - Score, the game over distance and traffic aggression now read `travel`.
-  - With the lens off, it renders exactly as before. With it on, a separate lens camera is built from the rider's camera every frame, renders into a slightly larger off-screen image, and a distortion pass draws it to the screen. The rider's own camera is never changed.
-  - The scene light follows the shared sun, and `?tod=sunset` switches the preset.
-- **`README.md`:** the ANVIL attribution line, the MengTo/Skills (MIT) credit and the new controls.
+**Checked in a real browser (headless Chrome):**
+- At 360 px wide, the hint wraps to 3 lines and the page does not scroll sideways (`scrollWidth` is 360).
+- The start card fits at 360 x 640 with the Ride button visible.
+- Minus widens the lens and 0 brings it back to normal.
+- Particles show as dots with reduce motion on and as streaks with it off.
+- The console showed only the two warnings that were already there.
 
-**Checked in a real browser** (headless Chromium, using a debug copy outside the repo):
-- The particles add exactly one draw call (113 vs 112).
-- The sky, clouds, particles and light all use the same sun direction (difference 2.2e-16).
-- At full fisheye the rider camera's field of view stays at 74.
-- Game over shows the right distance, and restart resets it.
-- The console shows only two warnings that the old build has too.
+The new screenshots are in `runs/wo-gh-1/evidence/`.
 
-Captures are in `runs/wo-gh-1/evidence/` (baseline, w = 0, full fisheye, sunset, plus a side-by-side grid). At w = 0 the camera framing is the same as the current game.
-
-**Open issues**
-- **Performance (C15 not run):** no GPU was available. On the CPU-only renderer, the lens-off build is about 35% slower per frame than the current game, and full fisheye about 3.6x slower. That doesn't test the 60 fps bar, but it's a real risk. If it misses on a GPU, the first things to cut are the anti-aliasing on the lens image, the cloud detail, or the lens image size.
-- **Splat landmark not in the sunset capture:** the landmark list `splats/manifest.json` fails to load (404) under a plain static server, in the current game too. The fix would be in files this order can't touch (`src/splats.js`, `public/`).
-- **Lighting change:** the sun light used to aim at the world origin, so its direction drifted the further you rode. It now keeps the default direction the whole way, as the spec requires. At the start it looks the same as before.
-- **Full fisheye side effects:** parts of the cockpit nearer than the handlebars grow, the windscreen covers more of the road, and the shoulders get cut off by the camera's near clipping plane. That comes with this kind of zoom.
-- **Not tested:** pinch was not tried on a real or emulated touch screen, and there's no design/DESIGN.md in the repo to judge the look against.
+**Still open:**
+- **Performance not measured:** the 60 fps target (C15) is unchecked because there is no GPU here.
+- **Draw-call count not re-measured:** I didn't re-check the particle draw-call count this time; that code path is unchanged.
+- **Splats still missing:** splat occlusion still isn't visible because the splat manifest returns a 404. That predates this run and the files involved are outside what this order may change.
+- **No touch reset:** on phones the lens only returns to normal by pinching apart. Whether to add a touch reset is an open question in the spec for the owner.
+- **HUD clips at 360 px:** the "New run" button and seed box run past the right edge. This also predates the run and I left it alone.
+- **Shallow checkout:** the check with the order id set first failed because this clone had no main branch to compare against. I fetched `origin/main` (no files changed) to run it.

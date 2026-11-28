@@ -1,10 +1,12 @@
-I found no security problems in this change, so I passed it. The review is saved at `runs/wo-gh-1/reviewer-security.review.json` and the JSON is valid.
+I found no security problems, so the verdict is **pass**. The review is written to `runs/wo-gh-1/reviewer-security.review.json`.
 
-- **No secrets:** searching the diff for key, token, password and similar patterns found nothing.
-- **No new dependencies or remote code:** `package.json` and `index.html` are unchanged. The new and edited source files make no network calls and don't use `eval` or `innerHTML`.
-- **New URL parameter `?tod`:** only `default` or `sunset` is accepted, and anything else is ignored with a console warning. The value never reaches the page, a URL or storage.
-- **New zoom controls (wheel, pinch and keys):** they only change one zoom number, which is kept between 0 and 1. Wheel scrolling with Ctrl, Cmd, Alt or Shift held still goes to the browser, so browser zoom keeps working.
-- **New test script:** it starts `git` and `node` without going through a shell. Its only file write is to a temporary folder, which it deletes at the end.
+- **Attack surface:** the change is client-side rendering only. It adds no network calls, storage writes, permissions or dynamic code loading. `package.json` is unchanged, so there are no new dependencies and no build step.
+- **Untrusted input:** the only new value read from outside is the `?tod` URL parameter in `src/main.js:34`. It accepts only `default` or `sunset`. Anything else is rejected and only printed as a console warning, never written to the page or run.
+- **Page and shader output:** every HUD and overlay update uses `textContent`. No `innerHTML`, `eval`, `new Function` or inline handlers were added. The fisheye shader (now kept in one place in `src/rider.js`) is fixed text that takes only numeric inputs.
+- **Wheel input:** the wheel handler (`src/rider.js:253`) leaves ctrl, meta, alt and shift wheel gestures to the browser. The fisheye width stays between 0 and 1.
+- **Test script:** `tests/cloud-pass-checks.mjs` starts its subprocesses with fixed argument lists, not shell strings. Its temporary copies are deleted when each check ends. It only imports files from the repo's `src/` folder.
+- **Secrets:** a pattern scan of the full diff against `origin/main` and of the new run files found no keys, tokens or private keys.
+- **Minor, not blocking:** `tools/__pycache__/copilot_runtime.cpython-312.pyc` is a compiled Python file kept in git, and it changed in this diff. It holds no secret, but nobody can review its contents. A later order could add `__pycache__/` to `.gitignore` and remove the file from git.
 
-**Minor note (not blocking):** the test script passes an environment variable, `ANVIL_BASE_REF`, straight into a `git show` command (`tests/cloud-pass-checks.mjs:364`). It isn't exploitable from the game because only the operator or CI sets that variable. Rejecting values that start with `-` would rule out someone slipping extra git options in through it.
+`sh scripts/test.sh` passes on this tree: 48 cloud-pass checks, 47 passed, 1 skipped, 0 failed. I'm not reporting the skipped check as a pass.
 {"model": "claude-opus-5-5"}

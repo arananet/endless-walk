@@ -51,6 +51,16 @@
 //   Rider instance: travel (single station), z === -travel, lensTarget,
 //     lensW, lensEnabled (main.js sets it true only while playing); wheel,
 //     lens keys and two-touch pinch update lensTarget.
+//   Digit0 / Numpad0 keydown sets lensTarget 0 (lens reset, S6.6).
+//   LENS_PASS_FRAG: the final-pass fragment shader source, the one home of
+//     the GLSL barrel line; main.js imports it (S8.4).
+//
+// src/atmosphere.js (loopback 1)
+//   streakLength(prevNdc, curNdc, reducedMotion) -> screen length of a
+//     particle streak in NDC units, 0 when reducedMotion (S13.3).
+//   Atmosphere instance: reducedMotion (read from
+//     matchMedia('(prefers-reduced-motion: reduce)') at construction and on
+//     its change event), streakLength(prevNdc, curNdc) using that flag.
 
 import fs from 'node:fs';
 import os from 'node:os';
@@ -132,7 +142,34 @@ class Color {
   clone() { return new Color(this.r, this.g, this.b); }
   lerp(c, a) { this.r += (c.r - this.r) * a; this.g += (c.g - this.g) * a; this.b += (c.b - this.b) * a; return this; }
 }
-globalThis.__cloudPassStub = { universal, Vector3, Color };
+// Recording stubs (S11.2): materials keep their constructor parameters over
+// the three.js defaults (depthTest true, depthWrite true), and every
+// InstancedMesh records (geometry, material, count), so a check can read the
+// flags off the particle material itself instead of searching source text.
+const recorded = { instanced: [], materials: [] };
+class Material {
+  constructor(params = {}) {
+    this.depthTest = true; this.depthWrite = true; this.transparent = false;
+    Object.assign(this, params);
+    this.isMaterial = true;
+    recorded.materials.push(this);
+    return withFallback(this);
+  }
+  setValues(p) { Object.assign(this, p); }
+  dispose() {}
+}
+class ShaderMaterial extends Material {}
+class RawShaderMaterial extends Material {}
+class MeshBasicMaterial extends Material {}
+class InstancedMesh {
+  constructor(geometry, material, count) {
+    this.geometry = geometry; this.material = material; this.count = count; this.isInstancedMesh = true;
+    recorded.instanced.push(this);
+    return withFallback(this);
+  }
+}
+const RECORDING = { ShaderMaterial, RawShaderMaterial, MeshBasicMaterial, InstancedMesh };
+globalThis.__cloudPassStub = { universal, Vector3, Color, ...RECORDING };
 
 // Export names each bare specifier needs, collected from the source tree.
 function bareExports() {
@@ -154,7 +191,7 @@ function bareExports() {
       if (ns) for (const u of text.matchAll(new RegExp('\\b' + ns[1] + '\\.([A-Za-z_$][\\w$]*)', 'g'))) add(spec, u[1]);
     }
   }
-  for (const n of ['Vector3', 'Color']) add('three', n);
+  for (const n of ['Vector3', 'Color', ...Object.keys(RECORDING)]) add('three', n);
   return map;
 }
 const BARE = bareExports();
@@ -162,7 +199,7 @@ function stubSource(spec) {
   const names = [...(BARE.get(spec) || [])].filter((n) => n !== 'default');
   const lines = ['const S = globalThis.__cloudPassStub;'];
   for (const n of names) {
-    if (spec === 'three' && (n === 'Vector3' || n === 'Color')) lines.push(`export const ${n} = S.${n};`);
+    if (spec === 'three' && (n === 'Vector3' || n === 'Color' || n in RECORDING)) lines.push(`export const ${n} = S.${n};`);
     else lines.push(`export const ${n} = S.universal();`);
   }
   lines.push('export default S.universal();');
@@ -779,6 +816,221 @@ await check('S18.1 guardrails: no npm dependencies, no bundler config, no em or 
     if (/[\u2013\u2014]/.test(t)) bad.push(f);
   }
   assert(bad.length === 0, `dash or missing file: ${bad.join(', ')}`);
+});
+
+// ================================================================ loopback 1 (L1 to L4)
+// Runs this file against a mutated copy of src (CLOUD_PASS_SRC_DIR) and
+// returns the child result. mutate(files) edits { name: text } in place.
+function runMutated(mutate) {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cloud-pass-mut-'));
+  try {
+    const files = {};
+    for (const f of fs.readdirSync(SRC)) if (f.endsWith('.js')) files[f] = fs.readFileSync(path.join(SRC, f), 'utf8');
+    mutate(files);
+    for (const [f, text] of Object.entries(files)) fs.writeFileSync(path.join(tmp, f), text);
+    return spawnSync(process.execPath, [url.fileURLToPath(import.meta.url)], {
+      env: { ...process.env, CLOUD_PASS_SRC_DIR: tmp, CLOUD_PASS_CHILD: '1', ANVIL_WORK_ORDER_ID: '' }, encoding: 'utf8',
+    });
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+}
+// Spans [start, end) of every `new THREE.<ctor>(...)` call, parens matched.
+function callSpans(text, ctor) {
+  const spans = [];
+  const re = new RegExp('new\\s+(?:THREE\\.)?' + ctor + '\\s*\\(', 'g');
+  for (const m of text.matchAll(re)) {
+    const open = m.index + m[0].length - 1;
+    let depth = 0, i = open;
+    for (; i < text.length; i++) {
+      if (text[i] === '(') depth++;
+      else if (text[i] === ')' && --depth === 0) break;
+    }
+    spans.push({ start: m.index, open, close: i });
+  }
+  return spans;
+}
+// Wraps the parameter object of the chosen material calls so the given
+// flags override whatever the source sets: new X(__cpMut(<params>, flags)).
+function overrideMaterials(text, pick, flags) {
+  const spans = ['ShaderMaterial', 'RawShaderMaterial', 'MeshBasicMaterial']
+    .flatMap((c) => callSpans(text, c)).sort((a, b) => b.open - a.open);
+  const inst = text.search(/new\s+(?:THREE\.)?InstancedMesh\s*\(/);
+  const shader = spans.filter((s) => /ShaderMaterial\s*\($/.test(text.slice(s.start, s.open + 1)) && s.start < inst);
+  const particle = shader.sort((a, b) => b.start - a.start)[0];
+  let out = text, n = 0;
+  for (const s of spans.sort((a, b) => b.open - a.open)) {
+    if (!pick(s === particle)) continue;
+    out = out.slice(0, s.open + 1) + '__cpMut(' + out.slice(s.open + 1, s.close) + ', ' + JSON.stringify(flags) + ')' + out.slice(s.close);
+    n++;
+  }
+  if (!particle || n === 0) throw new Error('could not locate the particle material call before new THREE.InstancedMesh in atmosphere.js');
+  return out + '\nfunction __cpMut(p, f) { return Object.assign({}, p, f); }\n';
+}
+// Controllable matchMedia for '(prefers-reduced-motion: reduce)'.
+function installMatchMedia(reduced) {
+  const mql = { matches: reduced, media: '(prefers-reduced-motion: reduce)', listeners: [],
+    addEventListener(type, f) { if (type === 'change') this.listeners.push(f); },
+    removeEventListener() {}, addListener(f) { this.listeners.push(f); }, removeListener() {} };
+  const idle = { matches: false, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} };
+  const mm = (q) => (/prefers-reduced-motion\s*:\s*reduce/.test(q) ? mql : idle);
+  window.matchMedia = mm; globalThis.matchMedia = mm;
+  return mql;
+}
+function makeAtmosphere({ reduced = false } = {}) {
+  const m = need(A, 'src/atmosphere.js');
+  assert(typeof m.Atmosphere === 'function', 'src/atmosphere.js does not export Atmosphere');
+  const mql = installMatchMedia(reduced);
+  recorded.instanced.length = 0; recorded.materials.length = 0;
+  const scene = { children: [], add(o) { this.children.push(o); } };
+  const count = fn(m, 'particleCount', 'src/atmosphere.js')({ coarsePointer: false, screenWidth: 1920, screenHeight: 1080 });
+  const atmo = new m.Atmosphere(scene, { centerX: () => 0, roadY: () => 0, heightAt: () => 0, pathX: () => 0 }, count);
+  return { atmo, mql, count, instanced: recorded.instanced.slice() };
+}
+
+await check('S6.6 lens reset: Digit0 and Numpad0 set lensTarget 0 while playing; w eases from 0.7 below 1e-4 in 1.5 s and main.js then renders directly', () => {
+  const m = need(R, 'src/rider.js');
+  for (const code of ['Digit0', 'Numpad0']) {
+    const { rider, canvas } = makeRider();
+    rider.lensEnabled = true;
+    rider.lensTarget = 0.7;
+    dispatch(canvas, 'keydown', makeEvent('keydown', { code, key: '0' }));
+    assert(rider.lensTarget === 0, `${code}: lensTarget ${rider.lensTarget}, want 0`);
+    rider.lensEnabled = false;
+    rider.lensTarget = 0.7;
+    dispatch(canvas, 'keydown', makeEvent('keydown', { code, key: '0' }));
+    assert(rider.lensTarget === 0.7, `${code} outside play changed lensTarget to ${rider.lensTarget}`);
+  }
+  const ease = fn(m, 'easeLens', 'src/rider.js');
+  assert(m.LENS_EPSILON === 1e-4, `LENS_EPSILON ${m.LENS_EPSILON}, want 1e-4`);
+  let w = 0.7;
+  for (let i = 0; i < 90; i++) w = ease(w, 0, 1 / 60);
+  assert(w < m.LENS_EPSILON && w >= 0, `w after 1.5 s is ${w}, want below 1e-4`);
+  near(w, 0.7 * Math.exp(-10), 1e-6, 'w after 1.5 s');
+  const main = srcText('main.js') || '';
+  assert(/if\s*\(\s*w\s*<\s*LENS_EPSILON\s*\)\s*\{\s*renderer\.render\(scene,\s*camera\);/.test(main),
+    'main.js does not render renderer.render(scene, camera) directly when w < LENS_EPSILON');
+});
+
+const BARREL_LINE = 'vec2 s = center + d * (1.0 + curve * r2) / (1.0 + curve);';
+await check('S8.4 one barrel source: LENS_PASS_FRAG in rider.js carries the sampling line once, main.js imports it, barrelSample matches the reference', () => {
+  const m = need(R, 'src/rider.js');
+  const frag = m.LENS_PASS_FRAG;
+  assert(typeof frag === 'string', 'src/rider.js does not export LENS_PASS_FRAG as a string');
+  assert(frag.split(BARREL_LINE).length - 1 === 1, `LENS_PASS_FRAG must contain \`${BARREL_LINE}\` exactly once`);
+  for (const u of ['center', 'curve']) assert(new RegExp('uniform\\s+\\w+\\s+' + u + '\\b').test(frag), `LENS_PASS_FRAG lacks uniform ${u}`);
+  const main = srcText('main.js') || '';
+  assert(/import\s*\{[^}]*\bLENS_PASS_FRAG\b[^}]*\}\s*from\s*['"]\.\/rider\.js['"]/.test(main), 'main.js does not import LENS_PASS_FRAG from ./rider.js');
+  assert(/fragmentShader\s*:\s*LENS_PASS_FRAG\b/.test(main), 'main.js distortion pass does not use fragmentShader: LENS_PASS_FRAG');
+  for (const f of fs.readdirSync(SRC).filter((x) => x.endsWith('.js'))) {
+    const n = srcText(f).split('(1.0 + curve * r2)').length - 1;
+    assert(f === 'rider.js' ? n === 1 : n === 0, `${f} contains (1.0 + curve * r2) ${n} time(s)`);
+  }
+  const sample = fn(m, 'barrelSample', 'src/rider.js');
+  const curve = 0.30, center = { x: 0.5, y: 0.42 }, aspect = 16 / 9, uv = { x: 0, y: 0 };
+  const dx = uv.x - center.x, dy = uv.y - center.y;
+  const r2 = (dx * aspect) ** 2 + dy ** 2;
+  const k = (1 + curve * r2) / (1 + curve);
+  const s = sample(uv, center, curve, aspect);
+  near(s.x, center.x + dx * k, 1e-9, 'barrelSample x'); near(s.y, center.y + dy * k, 1e-9, 'barrelSample y');
+});
+await check('S8.4 mutation probe: LENS_PASS_FRAG changed to (1.0 + 2.0 * curve * r2) turns the suite red', () => {
+  if (IS_CHILD) return 'skip';
+  const r = runMutated((files) => {
+    assert(files['rider.js'] && files['rider.js'].includes('(1.0 + curve * r2)'), 'rider.js has no (1.0 + curve * r2) to mutate');
+    files['rider.js'] = files['rider.js'].replace('(1.0 + curve * r2)', '(1.0 + 2.0 * curve * r2)');
+  });
+  assert(r.status !== 0, 'checks passed against a mutated barrel line');
+  assert(/FAIL S8\.4 one barrel source/.test(r.stdout), 'mutated barrel line was not caught by S8.4');
+});
+
+await check('S11.2 particle material: the pool InstancedMesh material has depthTest true and depthWrite false', () => {
+  const { count, instanced } = makeAtmosphere();
+  const pool = instanced.filter((im) => im.count === count);
+  assert(pool.length === 1, `expected one InstancedMesh with count ${count}, found ${pool.length} (of ${instanced.length})`);
+  const mat = pool[0].material;
+  assert(mat && mat.isMaterial, 'particle InstancedMesh has no recorded material');
+  assert(typeof mat.vertexShader === 'string' && typeof mat.fragmentShader === 'string', 'particle material is not a shader material');
+  assert(mat.depthTest === true, `particle material depthTest ${mat.depthTest}, want true`);
+  assert(mat.depthWrite === false, `particle material depthWrite ${mat.depthWrite}, want false`);
+});
+await check('S11.3 mutation probes: particle depthWrite true or depthTest false fails S11.2; sky and cloud materials changed do not', () => {
+  if (IS_CHILD) return 'skip';
+  for (const flags of [{ depthWrite: true }, { depthTest: false }]) {
+    const r = runMutated((files) => { files['atmosphere.js'] = overrideMaterials(files['atmosphere.js'], (isParticle) => isParticle, flags); });
+    assert(r.status !== 0, `particle material ${JSON.stringify(flags)} passed the suite`);
+    assert(/FAIL S11\.2 particle material/.test(r.stdout), `particle material ${JSON.stringify(flags)} not caught by S11.2`);
+  }
+  const r = runMutated((files) => { files['atmosphere.js'] = overrideMaterials(files['atmosphere.js'], (isParticle) => !isParticle, { depthWrite: true }); });
+  assert(/PASS S11\.2 particle material/.test(r.stdout), 'sky or cloud material change (depthWrite true) broke the S11.2 particle check');
+});
+
+await check('S13.3 reduced motion: streak length 0 under prefers-reduced-motion, 0.05 otherwise; a change event flips it', () => {
+  const m = need(A, 'src/atmosphere.js');
+  const len = fn(m, 'streakLength', 'src/atmosphere.js');
+  const prev = { x: 0.1, y: -0.2 }, cur = { x: 0.13, y: -0.24 }; // moves 0.05 NDC
+  assert(len(prev, cur, true) === 0, `reduced motion streak ${len(prev, cur, true)}`);
+  near(len(prev, cur, false), 0.05, 1e-9, 'full motion streak');
+  near(len(cur, cur, false), 0, 1e-12, 'no motion streak');
+  const off = makeAtmosphere({ reduced: false });
+  assert(off.atmo.reducedMotion === false, `reducedMotion ${off.atmo.reducedMotion} with the preference off`);
+  near(off.atmo.streakLength(prev, cur), 0.05, 1e-9, 'instance streak with motion allowed');
+  assert(off.mql.listeners.length >= 1, 'Atmosphere does not listen for the reduced motion change event');
+  off.mql.matches = true;
+  for (const l of off.mql.listeners) l({ matches: true, media: off.mql.media });
+  assert(off.atmo.reducedMotion === true, 'change event did not turn reduced motion on');
+  assert(off.atmo.streakLength(prev, cur) === 0, 'after the change event streaks are not zero length');
+  const on = makeAtmosphere({ reduced: true });
+  assert(on.atmo.reducedMotion === true, 'reduced motion preference not read at construction');
+  assert(on.atmo.streakLength(prev, cur) === 0, 'reduced motion at construction still draws streaks');
+  assert(on.instanced.filter((im) => im.count === on.count).length === 1, 'reduced motion changed the particle pool');
+});
+
+await check('S17.1 README lens copy: direction sentence, pinch line and 0 reset present; old ambiguous wording gone', () => {
+  const t = rootText('README.md') || '';
+  for (const s of ['Minus or wheel down widens the fisheye, Equal/plus or wheel up narrows it.',
+    'pinch two fingers together to widen the fisheye and apart to narrow it', '0 resets the lens']) {
+    assert(t.includes(s), `README.md missing: ${s}`);
+  }
+  assert(!t.includes('widen or narrow the fisheye lens'), 'README.md still says "widen or narrow the fisheye lens"');
+});
+
+const html = () => rootText('index.html') || '';
+const hintText = () => ((html().match(/<div id="hint">([\s\S]*?)<\/div>/) || [])[1] || '').trim();
+const keysText = () => ((html().match(/<p class="keys">([\s\S]*?)<\/p>/) || [])[1] || '');
+await check('S19.1 in-game lens copy: #hint and the start card .keys teach widen, narrow and reset', () => {
+  const hint = hintText();
+  const want = 'A/D or arrows to steer &middot; Q/E or click left/right half to punch &middot; Minus/wheel down widens fisheye, Equal/wheel up narrows, 0 resets &middot; P pause';
+  for (const s of ['Minus/wheel down widens fisheye', 'Equal/wheel up narrows', '0 resets']) assert(hint.includes(s), `#hint missing: ${s}`);
+  assert(hint === want, `#hint text is "${hint}"`);
+  const keys = keysText();
+  for (const s of ['Minus or wheel down widens the fisheye, Equal/plus or wheel up narrows it, 0 resets it.',
+    'pinch two fingers together to widen the fisheye and apart to narrow it.']) assert(keys.includes(s), `.keys missing: ${s}`);
+  const [desktop, mobile] = keys.split(/<br\s*\/?>/);
+  assert(desktop && desktop.includes('Minus or wheel down widens'), 'lens direction sentence is not on the Desktop line');
+  assert(mobile && mobile.includes('pinch two fingers together'), 'pinch sentence is not on the Mobile line');
+});
+await check('S19.2 existing copy kept: steer, punch, pause, hits and near miss text still present', () => {
+  const hint = hintText(), keys = keysText();
+  for (const s of ['A/D or arrows to steer', 'Q/E or click left/right half to punch', 'P pause']) assert(hint.includes(s), `#hint lost: ${s}`);
+  for (const s of ['Desktop: A/D or arrows to steer, Q/E or click left/right half to punch.', 'Mobile: drag to steer, tap left/right half to punch.',
+    '3 hits and you wipe out. Near misses pay +50.']) assert(keys.includes(s), `.keys lost: ${s}`);
+});
+await check('R19 hint layout: #hint keeps 12px and pointer-events none, wraps (white-space normal) inside calc(100vw - 24px)', () => {
+  const rule = (html().match(/#hint\s*\{([^}]*)\}/) || [])[1];
+  assert(rule, 'no #hint CSS rule in index.html');
+  const decl = (p) => ((rule.match(new RegExp('(?:^|[;\\s])' + p + '\\s*:\\s*([^;]+)')) || [])[1] || '').trim();
+  assert(decl('font-size') === '12px', `font-size ${decl('font-size')}`);
+  assert(decl('pointer-events') === 'none', `pointer-events ${decl('pointer-events')}`);
+  assert(decl('white-space') === 'normal', `white-space ${decl('white-space') || '(unset)'}, want normal`);
+  assert(/^calc\(\s*100vw\s*-\s*24px\s*\)$/.test(decl('max-width')), `max-width ${decl('max-width') || '(unset)'}`);
+});
+
+await check('S20.1 decision record: 0001 records lensPose, LENS_PASS_FRAG, sunState and setTimeOfDay with context, decision, consequences', () => {
+  const t = rootText('brain/decisions/0001-cloud-pass-lens-and-shared-sun.md');
+  assert(t !== null, 'brain/decisions/0001-cloud-pass-lens-and-shared-sun.md missing');
+  for (const s of ['Context', 'Decision', 'Consequences']) assert(new RegExp('^\\s*(#+\\s*|\\*\\*)?' + s + '\\b', 'm').test(t), `heading or label ${s} missing`);
+  for (const s of ['lensPose', 'LENS_PASS_FRAG', 'sunState', 'setTimeOfDay', 'wo-gh-1']) assert(t.includes(s), `term ${s} missing`);
+  assert(/status\W*accepted/i.test(t), 'status accepted missing');
+  assert(!/[\u2013\u2014]/.test(t), 'em or en dash in the decision record');
 });
 
 // Manual or capture-only scenarios (evidence, never a check; see builder report):

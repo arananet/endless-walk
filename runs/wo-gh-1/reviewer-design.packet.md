@@ -117,7 +117,8 @@ Type: feature
 Status: review  
 Author: arananet  
 Created: 2026-11-27  
-Revised: 2026-11-28 (spec-writer, wo-gh-1: requirement and scenario ids, numeric bars, write set)
+Revised: 2026-11-28 (spec-writer, wo-gh-1: requirement and scenario ids, numeric bars, write set)  
+Revised: 2026-11-28 (spec-writer, wo-gh-1 loopback 1: L1 to L4 from run 46116540211; R6, R8, R11, R13, R17 amended, R19 and R20 added)
 
 ## Purpose
 
@@ -153,6 +154,13 @@ formula carries a code comment crediting MengTo/Skills (MIT).
   therefore the cockpit anchor defined in R7, and the QA bar is that the
   cockpit does not grow or shrink while w changes. There are no chase or
   side views in this game; manual checks are written for the first-person view.
+- Owner ruling, brain/decisions/0002-owner-ruling-wo-gh-1-design-standard.md
+  (accepted 2026-11-28): this run is accepted without a design system or
+  stated quality standard. The missing design/DESIGN.md and
+  design/tokens.json are not a blocker for this order, and no file under
+  design/ may be created. The ruling waives nothing else: the reviewer-ux
+  compliance findings, reviewer-tests and reviewer-architecture findings
+  are loopback scope L1 to L4, covered by R6, R8, R11, R13, R17, R19 and R20.
 - src/main.js today keeps a second distance accumulator
   (`score += rider.speed * dt`) and src/rider.js keeps two (`this.distance`
   and `this.z`). R1 resolves both without changing scoring rules: the
@@ -283,6 +291,9 @@ Default mappings (provisional, see Open items):
 - two-touch pinch: w_target += (d0 - d) / 400 where d0 is the finger
   distance at pinch start and d the current distance in CSS px (fingers
   together = wider). One-touch steering and tap punching are unchanged.
+- Digit0 or Numpad0 keydown: w_target = 0 (lens reset; w then eases to 0
+  with the same time constant, and below 1e-4 R9's direct render applies).
+  Digit0 and Numpad0 are not bound by combat or menus.
 
 - S6.1: Given w_target 0.95, when two unmodified wheel events of deltaY 100
   arrive, then w_target is 1.0 (clamped), and given w_target 0.05 and two
@@ -296,6 +307,11 @@ Default mappings (provisional, see Open items):
   and w_target is unchanged.
 - S6.5: Given state is menu, gameover or paused, then lens input is ignored
   (w_target unchanged).
+- S6.6: Given state playing and w_target 0.7, when a Digit0 keydown arrives,
+  then w_target is 0.0; the same for Numpad0; and after 1.5 s of frames from
+  w 0.7 (0.7 * exp(-10), about 3.2e-5) w is below 1e-4 so the frame renders through renderer.render(scene, camera)
+  directly (tests/cloud-pass-checks.mjs, on the Rider key handler with the
+  existing stubs plus easeLens).
 
 ### R7 (C7) Rider-locked dolly zoom
 Each frame the lens shall compute spread = 1 + 0.72*w, place the render
@@ -324,12 +340,29 @@ aspect-corrected uv units. The overscan factor o shall be at least the
 maximum per-axis sample extent over the four output corners, so no corner
 samples outside the source.
 
+The barrel formula shall have one source of truth: src/rider.js, the
+module that owns barrelSample(), shall also export the final-pass fragment
+shader source as LENS_PASS_FRAG, and src/main.js shall import that string
+for its distortion pass instead of carrying its own shader text. The GLSL
+sampling line in LENS_PASS_FRAG shall read exactly
+`vec2 s = center + d * (1.0 + curve * r2) / (1.0 + curve);`, and no other
+file in src/ shall contain the expression `(1.0 + curve * r2)`.
+
 - S8.1: Given w in {0, 0.25, 0.5, 0.75, 1} and center at the anchor's
   projection, then curve is 0, 0.01875, 0.075, 0.16875, 0.30 within 1e-9,
   and all four output corners sample inside the overscanned source
   (tests/cloud-pass-checks.mjs corner coverage).
 - S8.2: Given output uv equal to center, then the sample equals center
   (distortion anchored on the rider subject).
+- S8.4: Given the final tree, then tests/cloud-pass-checks.mjs asserts that
+  LENS_PASS_FRAG imported from src/rider.js contains the exact sampling
+  line above once, that src/main.js imports LENS_PASS_FRAG and contains
+  no `(1.0 + curve * r2)` of its own, and that barrelSample() for curve
+  0.30, center (0.5, 0.42), aspect 16/9 and output uv (0.0, 0.0) equals
+  the reference center + d * (1 + curve * r2) / (1 + curve), with d and r2
+  as defined above, computed independently inside the test, within 1e-9. Changing the GLSL line to
+  `(1.0 + 2.0 * curve * r2)` turns the suite red (mutation probe via
+  CLOUD_PASS_SRC_DIR, named in the builder report).
 - S8.3: Given w = 1, capture cloud-pass-fisheye.png shows road edges bending
   and no black or stretched corners (evidence, not a check).
 
@@ -369,10 +402,21 @@ draw call.
 - S11.1: Given the desktop rule, then the exported particle count is 920;
   given the smaller device rule, then 425 (tests/cloud-pass-checks.mjs on
   the exported pure function).
-- S11.2: Given a running frame, then the particle material has
-  depthTest === true and depthWrite === false, and renderer.info.render.calls
-  rises by exactly 1 when the particle mesh is visible versus hidden
-  (inspection named in the builder report).
+- S11.2: Given an Atmosphere constructed with the test's three stubs, then
+  the material of its particle InstancedMesh (the mesh whose count is the
+  pool size, using the particle vertex and fragment shaders) has
+  depthTest === true and depthWrite === false (tests/cloud-pass-checks.mjs).
+  The check reads those flags off that one material, not off a search of
+  the whole of src/atmosphere.js, so the sky and cloud sheet materials
+  cannot satisfy it. Separately, renderer.info.render.calls rises by exactly
+  1 when the particle mesh is visible versus hidden (browser inspection
+  named in the builder report).
+- S11.3: Given a copy of src with only the particle material changed to
+  depthWrite: true, or only to depthTest: false, when
+  tests/cloud-pass-checks.mjs runs against it (CLOUD_PASS_SRC_DIR), then
+  it exits non-zero; with the sky or a cloud sheet material changed to
+  depthWrite: true instead, the S11.2 check is unaffected (mutation probes
+  named in the builder report with the failing check name).
 
 ### R12 (C12) Corridor recycling
 For particle i with seed depth seedZ_i, the system shall compute
@@ -402,11 +446,26 @@ current position projected with the current matrix. History resets
 and when travel or rider.z jumps by more than 34 units in one frame
 (camera cut or seek).
 
+While `matchMedia('(prefers-reduced-motion: reduce)').matches` is true, every
+particle streak shall have zero screen length (drawn at its current
+position only); pool size, corridor placement, fades and the shared-sun
+highlight are unchanged. The preference is read when Atmosphere is
+constructed and re-read on the media query's change event, so toggling the
+OS setting mid-run takes effect on the next frame without a reload. The
+streak length rule is reachable from node through an export of
+src/atmosphere.js (a pure function or a constructor option) so S13.3 runs
+without a browser.
+
 - S13.1: Given 920 particles crossing from lap k to k+1, then at least 99%
   get a different sideways offset, and the same (i, lap) always yields the
   same offset (tests/cloud-pass-checks.mjs).
 - S13.2: Given restart() or a 100 unit travel jump, then on the next frame
   every streak has zero screen length.
+- S13.3: Given reduced motion true and a particle whose projected position
+  moves 0.05 NDC units between two frames, then its streak screen length is
+  0; given reduced motion false and the same motion, then it is 0.05 within
+  1e-9; and when the media query change event flips the preference to
+  true, the next frame's streaks are zero length (tests/cloud-pass-checks.mjs).
 
 ### R14 (C14) Shared sun and weather state
 src/atmosphere.js shall own one sun state object (unit sun direction, sun
@@ -444,8 +503,9 @@ the 95th percentile at most 20 ms, at w = 0 and at w = 1.
 
 ### R16 Test wiring
 tests/cloud-pass-checks.mjs (plain node, no dependencies, MIT credit header
-for MengTo/Skills) shall implement S4.1, S4.2, S5.1, S7.1, S7.2, S8.1,
-S8.2, S11.1, S12.1, S12.2, S12.3, S13.1 and S14.2, print one line per check
+for MengTo/Skills) shall implement S4.1, S4.2, S5.1, S6.6, S7.1, S7.2, S8.1,
+S8.2, S8.4, S11.1, S11.2 (material flags part), S12.1, S12.2, S12.3, S13.1,
+S13.3, S14.2, S17.1, S19.1, S19.2 and S20.1, print one line per check
 and a total count, and exit non-zero on any failure. scripts/test.sh shall
 run it, and its em dash scan list shall include
 .openspec/specs/cloud-pass-ride-feel.spec.yaml,
@@ -463,9 +523,19 @@ README.md shall contain the line `Made with ANVIL, an open source software
 factory.` linked to https://anvil.arananet.net, and a credit naming
 MengTo/Skills (MIT License) for the ported techniques and checks.
 
+README.md shall also state the lens direction and reset explicitly, with
+the sentence `Minus or wheel down widens the fisheye, Equal/plus or wheel up
+narrows it.`, the mobile line `pinch two fingers together to widen the
+fisheye and apart to narrow it`, and `0 resets the lens`. The old wording
+`widen or narrow the fisheye lens` (which does not say which input does
+which) is removed.
+
 - S17.1: Given README.md, then
-  `[Made with ANVIL, an open source software factory.](https://anvil.arananet.net)`
-  and `MengTo/Skills` with `MIT` appear (grep).
+  `[Made with ANVIL, an open source software factory.](https://anvil.arananet.net)`,
+  `MengTo/Skills` with `MIT`, `Minus or wheel down widens the fisheye, Equal/plus or wheel up narrows it.`,
+  `pinch two fingers together to widen the fisheye and apart to narrow it`
+  and `0 resets the lens` all appear, and `widen or narrow the fisheye lens`
+  does not (grep in tests/cloud-pass-checks.mjs).
 
 ### R18 Guardrails
 No new npm dependency, no build step, no em dash (U+2014) or en dash
@@ -475,13 +545,71 @@ No new npm dependency, no build step, no em dash (U+2014) or en dash
   no bundler config is added, and grep for U+2014 and U+2013 over the
   write set returns nothing.
 
+### R19 In-game lens copy
+index.html shall teach the lens control in the game itself, using the same
+direction words as README.md:
+- #hint text, exactly: `A/D or arrows to steer &middot; Q/E or click
+  left/right half to punch &middot; Minus/wheel down widens fisheye,
+  Equal/wheel up narrows, 0 resets &middot; P pause` (one line of source;
+  shown here wrapped).
+- start card .keys copy: the Desktop line gains the sentence `Minus or
+  wheel down widens the fisheye, Equal/plus or wheel up narrows it, 0
+  resets it.` and the Mobile line gains `pinch two fingers together to
+  widen the fisheye and apart to narrow it.`; the existing steer, punch,
+  hits and near miss copy is kept word for word.
+- #hint stays at 12 px, keeps pointer-events none, and is fully inside the
+  viewport from 360 px to 1920 px wide: it may wrap to at most 3 lines
+  (white-space normal and a max-width of calc(100vw - 24px)) and never
+  causes horizontal page scroll. The start card is unchanged in size rules
+  (max-width 440 px) and stays fully visible at 360 x 640 without scrolling
+  the card content off screen.
+
+- S19.1: Given index.html, then #hint contains `Minus/wheel down widens
+  fisheye`, `Equal/wheel up narrows` and `0 resets`, and the .keys
+  paragraph contains `Minus or wheel down widens the fisheye, Equal/plus or
+  wheel up narrows it, 0 resets it.` and `pinch two fingers together to
+  widen the fisheye and apart to narrow it.` (grep in tests/cloud-pass-checks.mjs).
+- S19.2: Given index.html, then the existing copy `A/D or arrows to steer`,
+  `Q/E or click left/right half to punch`, `P pause`,
+  `3 hits and you wipe out. Near misses pay +50.` is still present (grep).
+- S19.3: Given a 360 x 640 viewport, capture cloud-pass-hint-360.png shows
+  the whole #hint text readable inside the viewport and
+  document.documentElement.scrollWidth equals 360 (evidence plus the
+  measured value in the builder report); capture cloud-pass-start-360.png
+  shows the start card with the new keys copy and the Ride button visible.
+
+### R20 Decision record for the lens and the shared sun
+brain/decisions/0001-cloud-pass-lens-and-shared-sun.md shall record, each
+with context, decision and consequence (the trade-off it makes harder):
+(a) the NDC projection shift in lensPose that pins the below-axis cockpit
+anchor; (b) the separate lens camera rebuilt from the saved pose, the
+overscanned half-float 4x MSAA render target capped at 4096 px and the
+final pass doing tone mapping and colour space conversion, at the cost of
+a second scene render while w > 0; (c) sunState as one module-level
+mutable object shared by reference by sky, clouds, particles, the
+DirectionalLight and fog, including that a second Atmosphere or a later
+test in the same process sees mutated state unless it calls
+setTimeOfDay('default'); (d) the sky dome moving from src/main.js into
+src/atmosphere.js; (e) LENS_PASS_FRAG living in src/rider.js beside
+barrelSample() as the one source of the barrel formula (R8). The record
+names wo-gh-1 and status accepted, and cites decision 0002 only for its
+numbering.
+
+- S20.1: Given the final tree, then
+  brain/decisions/0001-cloud-pass-lens-and-shared-sun.md exists and
+  contains the headings or labels Context, Decision and Consequences and
+  the terms lensPose, LENS_PASS_FRAG, sunState and setTimeOfDay
+  (grep in tests/cloud-pass-checks.mjs).
+
 ## Evidence the run must produce
 
 Captures (evidence, never a check), same seed and comparable moment,
 compared side by side in the builder report: cloud-pass-baseline.png
 (current game before the change), cloud-pass-w0.png, cloud-pass-fisheye.png
-(w = 1), cloud-pass-sunset.png. Plus: the test count from the suite run,
-the S1.3 and S11.2 inspection notes, and the R15 measurement or NOT RUN.
+(w = 1), cloud-pass-sunset.png; plus cloud-pass-hint-360.png and
+cloud-pass-start-360.png for R19. Plus: the test count from the suite run,
+the S1.3 and S11.2 inspection notes, the S8.4 and S11.3 mutation probe
+results, the S19.3 scrollWidth value, and the R15 measurement or NOT RUN.
 
 ## Out of scope
 
@@ -492,6 +620,13 @@ the S1.3 and S11.2 inspection notes, and the R15 measurement or NOT RUN.
   identical values; that is not a scoring change).
 - A new on-screen HUD odometer element (see Open items); a player-facing
   time-of-day control; weather gameplay effects (rain physics, wet road).
+- Any file under design/ (design/DESIGN.md, design/tokens.json): decision
+  0002 authorises none.
+- A persistent on-screen lens readout: L4 allowed a readout or a documented
+  reset; this spec takes the documented reset (Digit0/Numpad0, R6) plus the
+  in-game copy (R19).
+- Lowering the lens ceiling under prefers-reduced-motion (the fisheye only
+  engages on player input; R13 covers the always-on streaks).
 - Deploying, merging or publishing anything; the run stops at the human gate.
 
 ## Allowed write set
@@ -500,7 +635,8 @@ the S1.3 and S11.2 inspection notes, and the R15 measurement or NOT RUN.
 - src/main.js (travel wiring, lens render path, atmosphere hookup, sun light reads shared state, `?tod` read)
 - src/rider.js (travel station, lens input listeners; FOV, shake and wipeout code unchanged)
 - src/road.js (only if a travel read is needed outside chunk generation; R2 code untouched)
-- index.html (only if a HUD wrapper or canvas listener attribute is needed; HUD stays HTML)
+- index.html (R19: #hint text and its CSS rule, start card .keys copy; also a HUD wrapper or canvas listener attribute if needed; HUD stays HTML)
+- brain/decisions/0001-cloud-pass-lens-and-shared-sun.md (new, R20)
 - tests/cloud-pass-checks.mjs (new)
 - scripts/test.sh (run the checks, extend the em dash scan list)
 - README.md (R17)
@@ -508,7 +644,8 @@ the S1.3 and S11.2 inspection notes, and the R15 measurement or NOT RUN.
 - run artifacts under runs/wo-gh-1/ (captures, reports)
 
 Must not change: anvil.json (protected), src/physics.js, src/traffic.js,
-src/splats.js, src/rng.js, public/, package.json dependencies, other specs.
+src/splats.js, src/rng.js, public/, package.json dependencies, other specs,
+anything under design/, brain/decisions/0002-owner-ruling-wo-gh-1-design-standard.md.
 
 ## Open items for the owner
 
@@ -531,16 +668,74 @@ src/splats.js, src/rng.js, public/, package.json dependencies, other specs.
    1280 x 720; the reference desktop machine is not named by the order.
 7. The scene DirectionalLight reading the shared sun (R14) is included so
    sky, light and particles cannot disagree; confirm.
+8. Loopback 1: the lens reset key (Digit0/Numpad0, R6) and the exact hint
+   and start card copy (R19) are spec-writer choices; L4 named the
+   direction sentence but not the reset key or the hint wording. On touch
+   devices the only way back to w = 0 is pinching apart (up to 400 px of
+   finger travel for a full sweep); say if a touch reset (for example a
+   double tap with two fingers) or a restart that also resets the lens is
+   wanted.
+9. Loopback 1: the #hint wrap rule (at most 3 lines at 360 px) and the
+   360 x 640 start card bar in R19 are provisional floors chosen because
+   the existing #hint is white-space nowrap and the longer copy would
+   otherwise overflow small phones.
 
 
 ## Diff summary
 
-- .openspec/specs/cloud-pass-ride-feel.spec.yaml: +452, -78
-- .openspec/specs/cloud-pass-ride-feel/spec.md: +406, -85
-- README.md: +11, -1
-- scripts/test.sh: +7, -1
-- src/main.js: +132, -31
-- src/rider.js: +158, -8
+- .openspec/specs/cloud-pass-ride-feel.spec.yaml: +165, -16
+- .openspec/specs/cloud-pass-ride-feel/spec.md: +161, -13
+- README.md: +2, -2
+- index.html: +4, -3
+- runs/wo-gh-1/builder.output.md: +95, -75
+- runs/wo-gh-1/builder.output.md.usage.json: +13, -13
+- runs/wo-gh-1/builder.packet.md: +12, -0
+- runs/wo-gh-1/builder.transcript.md: +23, -30
+- runs/wo-gh-1/checks-gate.pre-review.output.md: +13, -14
+- runs/wo-gh-1/envelopes/builder.envelope.json: +11, -11
+- runs/wo-gh-1/envelopes/checks-gate.envelope.json: +1, -1
+- runs/wo-gh-1/envelopes/intake.envelope.json: +1, -1
+- runs/wo-gh-1/envelopes/reviewer-architecture.envelope.json: +18, -21
+- runs/wo-gh-1/envelopes/reviewer-security.envelope.json: +20, -18
+- runs/wo-gh-1/envelopes/reviewer-spec.envelope.json: +20, -27
+- runs/wo-gh-1/envelopes/reviewer-tests.envelope.json: +19, -20
+- runs/wo-gh-1/envelopes/spec-writer.envelope.json: +11, -11
+- runs/wo-gh-1/envelopes/test-writer.envelope.json: +11, -11
+- runs/wo-gh-1/events.jsonl: +10, -0
+- runs/wo-gh-1/intake.output.md: +5, -1
+- runs/wo-gh-1/intake.output.md.usage.json: +12, -12
+- runs/wo-gh-1/intake.packet.md: +12, -0
+- runs/wo-gh-1/report.json: +169, -397
+- runs/wo-gh-1/reviewer-architecture.output.md: +12, -21
+- runs/wo-gh-1/reviewer-architecture.output.md.usage.json: +13, -13
+- runs/wo-gh-1/reviewer-architecture.packet.md: +12, -0
+- runs/wo-gh-1/reviewer-architecture.review.json: +7, -10
+- runs/wo-gh-1/reviewer-security.output.md: +9, -7
+- runs/wo-gh-1/reviewer-security.output.md.usage.json: +13, -13
+- runs/wo-gh-1/reviewer-security.packet.md: +12, -0
+- runs/wo-gh-1/reviewer-security.review.json: +9, -7
+- runs/wo-gh-1/reviewer-spec.output.md: +19, -12
+- runs/wo-gh-1/reviewer-spec.output.md.usage.json: +13, -13
+- runs/wo-gh-1/reviewer-spec.packet.md: +12, -0
+- runs/wo-gh-1/reviewer-spec.review.json: +9, -16
+- runs/wo-gh-1/reviewer-tests.output.md: +7, -18
+- runs/wo-gh-1/reviewer-tests.output.md.usage.json: +13, -13
+- runs/wo-gh-1/reviewer-tests.packet.md: +12, -0
+- runs/wo-gh-1/reviewer-tests.review.json: +8, -9
+- runs/wo-gh-1/routing.json: +5, -3
+- runs/wo-gh-1/spec-writer.output.md: +21, -21
+- runs/wo-gh-1/spec-writer.output.md.usage.json: +13, -13
+- runs/wo-gh-1/spec-writer.packet.md: +12, -0
+- runs/wo-gh-1/state.json: +18, -51
+- runs/wo-gh-1/test-writer.output.md: +38, -56
+- runs/wo-gh-1/test-writer.output.md.usage.json: +13, -13
+- runs/wo-gh-1/test-writer.packet.md: +12, -0
+- src/atmosphere.js: +36, -1
+- src/main.js: +5, -17
+- src/rider.js: +23, -1
+- tests/cloud-pass-checks.mjs: +255, -3
+- tools/__pycache__/copilot_runtime.cpython-312.pyc: +0, -0
+- work_orders/wo-gh-1.json: +3, -2
 
 ## File access allowlist
 
@@ -551,9 +746,56 @@ This packet may only embed content from:
 - .openspec/specs/cloud-pass-ride-feel.spec.yaml
 - .openspec/specs/cloud-pass-ride-feel/spec.md
 - README.md
-- scripts/test.sh
+- index.html
+- runs/wo-gh-1/builder.output.md
+- runs/wo-gh-1/builder.output.md.usage.json
+- runs/wo-gh-1/builder.packet.md
+- runs/wo-gh-1/builder.transcript.md
+- runs/wo-gh-1/checks-gate.pre-review.output.md
+- runs/wo-gh-1/envelopes/builder.envelope.json
+- runs/wo-gh-1/envelopes/checks-gate.envelope.json
+- runs/wo-gh-1/envelopes/intake.envelope.json
+- runs/wo-gh-1/envelopes/reviewer-architecture.envelope.json
+- runs/wo-gh-1/envelopes/reviewer-security.envelope.json
+- runs/wo-gh-1/envelopes/reviewer-spec.envelope.json
+- runs/wo-gh-1/envelopes/reviewer-tests.envelope.json
+- runs/wo-gh-1/envelopes/spec-writer.envelope.json
+- runs/wo-gh-1/envelopes/test-writer.envelope.json
+- runs/wo-gh-1/events.jsonl
+- runs/wo-gh-1/intake.output.md
+- runs/wo-gh-1/intake.output.md.usage.json
+- runs/wo-gh-1/intake.packet.md
+- runs/wo-gh-1/report.json
+- runs/wo-gh-1/reviewer-architecture.output.md
+- runs/wo-gh-1/reviewer-architecture.output.md.usage.json
+- runs/wo-gh-1/reviewer-architecture.packet.md
+- runs/wo-gh-1/reviewer-architecture.review.json
+- runs/wo-gh-1/reviewer-security.output.md
+- runs/wo-gh-1/reviewer-security.output.md.usage.json
+- runs/wo-gh-1/reviewer-security.packet.md
+- runs/wo-gh-1/reviewer-security.review.json
+- runs/wo-gh-1/reviewer-spec.output.md
+- runs/wo-gh-1/reviewer-spec.output.md.usage.json
+- runs/wo-gh-1/reviewer-spec.packet.md
+- runs/wo-gh-1/reviewer-spec.review.json
+- runs/wo-gh-1/reviewer-tests.output.md
+- runs/wo-gh-1/reviewer-tests.output.md.usage.json
+- runs/wo-gh-1/reviewer-tests.packet.md
+- runs/wo-gh-1/reviewer-tests.review.json
+- runs/wo-gh-1/routing.json
+- runs/wo-gh-1/spec-writer.output.md
+- runs/wo-gh-1/spec-writer.output.md.usage.json
+- runs/wo-gh-1/spec-writer.packet.md
+- runs/wo-gh-1/state.json
+- runs/wo-gh-1/test-writer.output.md
+- runs/wo-gh-1/test-writer.output.md.usage.json
+- runs/wo-gh-1/test-writer.packet.md
+- src/atmosphere.js
 - src/main.js
 - src/rider.js
+- tests/cloud-pass-checks.mjs
+- tools/__pycache__/copilot_runtime.cpython-312.pyc
+- work_orders/wo-gh-1.json
 
 ## Work order
 
@@ -585,6 +827,18 @@ GUARDRAILS: no new npm dependencies; no build step introduced; seeded determinis
 BUILDER REPORT REQUIRED LITERALS: the builder report must contain each required_literal in full, unabbreviated, plus a criterion table with one line per spec criterion C1 to C15 marked RUN or NOT RUN, the evidence capture file names, and the exact test count from the suite run.
 
 DONE CRITERIA: all 15 spec acceptance criteria covered by a test or a named manual check in the builder report; sh scripts/test.sh green and every check command in anvil.json green; rendered captures of the current game and the changed game (w = 0, full fisheye, sunset) compared side by side in the gate evidence; run verdict approved with all expected reviewers counted and each recording a real executed model (configured model and executed model recorded separately); no secret value in the diff.
+
+LOOPBACK 1 (operator record, 2026-11-28): this push is the loopback of run 46116540211 (verdict changes_requested, loopbacks 0 of 2 used, human gate rule: owner ruling needed). Read the run evidence already on this branch before building: runs/wo-gh-1/reviewer-tests.review.json, runs/wo-gh-1/reviewer-architecture.review.json, runs/wo-gh-1/reviewer-design.review.json, runs/wo-gh-1/reviewer-ux.review.json and runs/wo-gh-1/report.json.
+
+OWNER RULING (settles the gate stop): the owner accepted this brownfield run without a design system and without a stated quality standard. The ruling is recorded at brain/decisions/0002-owner-ruling-wo-gh-1-design-standard.md and on issue 1. The quality sections of reviewer-design and reviewer-ux are accepted as-is for this run; the missing design/DESIGN.md and design/tokens.json are not a blocker for wo-gh-1 and must not stop this run again. This ruling authorises no design/ files: do not create anything under design/.
+
+LOOPBACK SCOPE, the builder-fixable findings from run 46116540211, all inside the existing authorised surface:
+L1 reviewer-tests, mutation survivor S11.2: the particle depthTest and depthWrite check can be fooled by other materials present in src/atmosphere.js. Make the check target the particle material specifically so the mutation is killed.
+L2 reviewer-tests, untested code: the final-pass GLSL barrel formula in src/main.js has no test coverage. Cover it.
+L3 reviewer-architecture: give the barrel formula one source of truth instead of the current JS barrelSample and GLSL duplicate, and record the lens and shared-sun decisions at brain/decisions/0001-cloud-pass-lens-and-shared-sun.md (number 0001 is reserved for this record; the owner ruling took 0002 for that reason).
+L4 reviewer-ux compliance (not waived by the ruling): add the lens control to the in-game hint and to the start card keys copy; add a lens state readout or a documented reset affordance that returns w to 0; make the direction copy explicit in game and in README.md (Minus or wheel down widens the fisheye, Equal/plus or wheel up narrows it); handle prefers-reduced-motion for the particle streaks in src/atmosphere.js.
+
+Everything else in this order is unchanged: same spec, same authorised surface, same required literals, same check commands, same guardrails. This loopback merges nothing, deploys nothing and publishes nothing; the result stops at the human gate.
 - risk_hints: Gateway balance: Cloudflare AI Gateway Unified Billing was exhausted (HTTP 402 insufficient_balance from 2026-11-25T23:25Z) and Edu recharged it on 2026-11-27. The workflow's own Gateway smoke test step is the decisive verification and it covers both pinned Anthropic models, claude-opus-5-5 and claude-fable-5-2; if the smoke returns 402 the run stops before any station executes., Fable routing: claude-fable-5-2 is pinned for approver and supervisor per decision 0012. The approver station is deterministic in the spine (it aggregates reviews, it is not dispatched), and the supervisor runs between runs, so no pipeline station dispatches fable through tools/dispatch_station.py, whose known-model list is claude-opus-5-5 and claude-sonnet-5-5. The gateway smoke still tests the fable route explicitly., Station wrappers seeded by the operator at filing from the pinned factory ref 13244db35475b9a19dbd041bc69cf6487d806a45: tools/dispatch_station.py, tools/claude_station.py and tools/copilot_runtime.py (byte-identical to the pin, imports verified locally against the pinned factory). A run fired without copilot_runtime.py dies at import, as ascii-aurora did., Camera ownership: the rider module owns FOV and camera pose for combat feel; a fisheye implementation that accumulates pose error or changes w = 0 behaviour breaks moto-punch-combat and absurd-physics-engine criteria., Performance: absurd-physics-engine requires 60 fps with 6 tumbling cars; the particle pool caps (920 desktop, 425 smaller) and single instanced draw are spec criteria, not suggestions.
 - status: new
 
@@ -595,6 +849,65 @@ Fill the optional review field owner_ruling (a string with the question and the 
 ## Craft skills
 
 Curated craft guidance resolved for this station and this work order. Order of authority: the work order and its spec, then the project design system and decisions, then promoted practices, then these skills. Where a skill conflicts with any of those, the skill yields. Apply what fits the work in front of you; a skill is a bar to meet, not a checklist to recite.
+
+### Skill: explainer-video
+
+One idea, one short video, two layers. The content method governs what each scene's animation must obey; the production pipeline governs how the video is made. They compose: the pipeline renders what the method specifies, and the method alone is enough when a capable model renders the animation from one prompt. This skill is for the explainer format only: media-production remains the general media skill (quality bar, inspection, delivery, provenance) and applies alongside it. Where the two overlap, this skill states the format rules and media-production states everything else.
+
+**Inputs**
+- A text that has to be visualized (a script, a narration, a section of an article), or simply a concept to explain. Paste the whole text into the prompt; do not summarize it first.
+- The output is a short video that explains one idea. If the text carries several ideas, split it and make one video per idea.
+
+**The prompt (content method)**
+Paste this block to a capable model, with the text or concept where marked. This layer is model-agnostic: any model that can build and render the animation from one prompt can run it, and the skill names no model for it.
+
+```
+Turn the text below into a short animated explainer video.
+
+Style: flat, minimal 2D animation on a black background. Build it from recurring simple elements: circles and dots, thin lines, simple icons. On-screen labels are large, bold and short. Subtitles carrying the narration run under the animation.
+
+Follow these instructions, in order:
+1. First propose one visual action per block of the text, as a short list. Build the animation only after that, from the list.
+2. Use at most four words per scene on screen, apart from the subtitles.
+3. Turn ideas into actions: show things happening, not concepts sitting still.
+4. Draw the analogies in the script literally. If the text says "a needle in a haystack", draw an actual needle in hay.
+5. Show magnitudes with scale, and focus on what matters.
+6. Keep elements across scenes, so the viewer sees how they transform.
+7. Synchronize each key action with the corresponding spoken word.
+8. Leave a clear final image at the end of each scene, and hold it.
+
+Text to visualize:
+[paste the text, or state the concept to explain]
+```
+
+**The review point**
+- The proposal list from instruction 1 is the checkpoint. Read it before the build starts: one action per block, each action drawable, no block skipped, no action that needs more than four on-screen words. Correct the list, not the finished video.
+- Record the proposal list with the station output, so a reviewer can check the video against what was proposed.
+
+**Production pipeline**
+When the video is produced as a repeatable line rather than a single generation, build the factory once and run every video through it, in this order:
+1. Set up: install Claude Code and have it prepare Node and FFmpeg.
+2. Voice: get an ElevenLabs API key, so the videos have voice.
+3. References: feed it reference videos, the ones whose result you want to match, so it knows what to aim at. Reject references that do not match the target.
+4. Engine: have it build an engine with HyperFrames that draws each frame with code and assembles them into a video.
+5. Rules from references: have it extract the rules from those reference videos: how they hook in the first second, when scenes change, where each sound hit lands.
+6. Review loop: review every video and correct what fails. The named failure modes are six-fingered hands, eyes leaving the face, and subtitles arriving late. Loop until it comes out right the first time.
+
+**Motion techniques (hard requirement, both layers)**
+Scenes draw and build themselves, not by camera movement over a finished image. Strokes draw on along their path (SVG stroke-dashoffset or canvas equivalent); elements build one at a time in narration order, outline before fill; lines (cables, trails, timelines) trace themselves. Time it from the words: transcribe the narration locally (faster-whisper) and land each draw-on on the word that names it. A generated still is look and layout reference, or background only under drawn foreground action; pan or zoom (Ken Burns) over a full-frame still as primary motion fails this skill.
+
+**Check the result against the method**
+- Scenes carry at most four words on screen besides the subtitles; labels are large and bold.
+- Analogies are drawn literally; magnitudes are shown by scale; the same elements persist and transform across scenes instead of being replaced.
+- Key actions land on the spoken word they belong to, and every scene ends on a clear final image that holds.
+- On pipeline output: voice is present, subtitles land on time, and hands, eyes and faces survive inspection.
+
+**Provenance**
+- Content method by Alan Daitch (@alandaitch), taught in an Instagram reel published around 2026-11-03: https://www.instagram.com/reel/DfSzHquzV1v/
+- Extracted from the video itself; the full prompt lives in its comments, which were not accessible, so the skill carries the method as spoken and shown on screen. The model named in the reel could not be verified, so the content layer names no model.
+- Production pipeline from the reel "Cómo montar tu fábrica de reels con Claude code" by @unminutodeporques (Un minuto de porqués), published 2026-11-10: https://www.instagram.com/reel/DfkY1E1AYW_/
+- Also extracted from the video itself; the tool names (Claude Code, ElevenLabs, HyperFrames, FFmpeg) were confirmed from on-screen text. The reference-rules document shown was not legible, so the only rules claimed from it are the three it names: the first-second hook, scene-change timing and sound-hit placement. The account sells a packaged folder; this skill does not depend on it.
+- Motion layer (2026-11-15), restated, nothing copied or vendored: draw-on mechanics from iart-ai/explainer-video-skills (MIT); word cueing from owlinthebarnai/video-studio-kit (no license file; technique only); frame-deterministic drawing from illodev/drawn-by-code (MIT).
 
 ### Skill: image-to-code
 

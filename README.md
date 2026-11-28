@@ -26,8 +26,8 @@ Append `?seed=12345` to replay a specific highway, or press "New run" for a rand
 * A/D or arrow keys: steer between lanes at 140 km/h.
 * Q/E, or click the left/right half of the screen: punch left/right. A connected punch launches the car with the absurd physics engine.
 * P or Esc: pause. Enter on the game over screen: ride again.
-* Mouse wheel, Minus/Equal (or numpad minus/plus): widen or narrow the fisheye lens while riding. Ctrl, Cmd, Alt or Shift with the wheel stays with the browser.
-* Mobile: drag to steer, tap the left/right half to punch, pinch two fingers together to widen the fisheye.
+* Fisheye lens while riding: Minus or wheel down widens the fisheye, Equal/plus or wheel up narrows it. Numpad minus and plus work too, and 0 resets the lens to the normal view. Ctrl, Cmd, Alt or Shift with the wheel stays with the browser.
+* Mobile: drag to steer, tap the left/right half to punch, pinch two fingers together to widen the fisheye and apart to narrow it.
 * Append `?tod=sunset` to ride under the low sunset sun.
 
 3 hits and you wipe out. Near misses pay +50. Landed punches chain a combo multiplier up to x5 within a 3 second window. Best score is kept in localStorage.

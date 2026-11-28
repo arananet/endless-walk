@@ -84,6 +84,17 @@ export function needsHistoryReset(prevTravel, travel) {
   return Math.abs(travel - prevTravel) > CORRIDOR_LENGTH;
 }
 
+// Streak screen length (R13): the distance between a particle's previous and
+// current projected positions, or 0 under prefers-reduced-motion, so the
+// particle is drawn at its current position only. The particle shader
+// applies the same rule through its streakGain uniform.
+export function streakLength(prevNdc, curNdc, reducedMotion) {
+  if (reducedMotion) return 0;
+  return Math.hypot(curNdc.x - prevNdc.x, curNdc.y - prevNdc.y);
+}
+
+const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
+
 // ---------------------------------------------------------------- clouds
 // Ported from MengTo/Skills (MIT), ride-particles-and-clouds: Beer-Lambert
 // transmittance per step. The cloud fragment shader below mirrors this
@@ -325,6 +336,7 @@ const PARTICLE_VERT = `
   uniform mat4 prevViewProj;
   uniform vec2 viewport;
   uniform vec3 sunDir;
+  uniform float streakGain; // 0 under prefers-reduced-motion, else 1
   varying float vAlpha;
   varying vec2 vQuad;
   varying float vSun;
@@ -339,7 +351,7 @@ const PARTICLE_VERT = `
     vec2 sp = prev.xy / prev.w * viewport * 0.5;
     vec2 axis = sc - sp;
     float len = length(axis);
-    len = min(len, 28.0);
+    len = min(len, 28.0) * streakGain;
     vec2 dir = len > 0.001 ? normalize(axis) : vec2(1.0, 0.0);
     vec2 nrm = vec2(-dir.y, dir.x);
     float r = clamp(aSize * viewport.y / cur.w, 0.6, 4.0);
@@ -429,6 +441,7 @@ export class Atmosphere {
       sunDir: this.uniforms.sunDir,
       sunColor: this.uniforms.sunColor,
       baseColor: { value: new THREE.Color(0x3a3448) },
+      streakGain: { value: 1 },
     };
     const mat = new THREE.ShaderMaterial({
       uniforms: this.particleUniforms,
@@ -460,6 +473,28 @@ export class Atmosphere {
     };
     this.vpValid = false;
     scene.add(this.particles);
+    this.watchReducedMotion();
+  }
+
+  // prefers-reduced-motion: read now and on every change, so toggling the OS
+  // setting mid-run takes effect on the next frame without a reload.
+  watchReducedMotion() {
+    const mm = typeof window !== 'undefined' && typeof window.matchMedia === 'function' ? window.matchMedia : null;
+    const mql = mm ? mm.call(window, REDUCED_MOTION_QUERY) : null;
+    this.setReducedMotion(Boolean(mql && mql.matches));
+    if (!mql) return;
+    const onChange = (e) => this.setReducedMotion(Boolean(e && e.matches));
+    if (typeof mql.addEventListener === 'function') mql.addEventListener('change', onChange);
+    else if (typeof mql.addListener === 'function') mql.addListener(onChange);
+  }
+
+  setReducedMotion(on) {
+    this.reducedMotion = on;
+    this.particleUniforms.streakGain.value = on ? 0 : 1;
+  }
+
+  streakLength(prevNdc, curNdc) {
+    return streakLength(prevNdc, curNdc, this.reducedMotion);
   }
 
   // Zero-length streaks next frame: restart, wipeout start, camera cut.

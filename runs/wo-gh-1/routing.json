@@ -10,11 +10,11 @@
   "routed_out": [],
   "selected_models": {
     "reviewer-tests": "review-balanced",
-    "reviewer-spec": "review-balanced",
     "reviewer-design": "review-balanced",
-    "reviewer-security": "review-strong",
+    "reviewer-architecture": "review-balanced",
     "reviewer-ux": "review-balanced",
-    "reviewer-architecture": "review-balanced"
+    "reviewer-security": "review-strong",
+    "reviewer-spec": "review-balanced"
   },
   "reason": "Medium risk: full panel at policy models",
   "practices": {
@@ -70,6 +70,7 @@
         "architecture-fundamentals"
       ],
       "reviewer-design": [
+        "explainer-video",
         "image-to-code"
       ],
       "reviewer-ux": [],
@@ -82,6 +83,7 @@
     "catalog_count": 18,
     "signals": {
       "surfaces": [
+        "content",
         "ui"
       ],
       "product_types": [

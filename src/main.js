@@ -7,7 +7,7 @@ import { SparkRenderer } from '@sparkjsdev/spark';
 import { Road, chunkIndexForZ } from './road.js';
 import {
   Rider, RIDER_SPEED, MAX_HEALTH,
-  LENS_EPSILON, easeLens, lensPose, lensCurve, lensOverscan, anchorNdc,
+  LENS_EPSILON, LENS_PASS_FRAG, easeLens, lensPose, lensCurve, lensOverscan, anchorNdc,
 } from './rider.js';
 import { Traffic } from './traffic.js';
 import { AbsurdPhysics } from './physics.js';
@@ -37,10 +37,9 @@ function readTimeOfDay() {
   else console.warn(`[punch-rider] ignoring unknown ?tod=${tod} (expected default or sunset)`);
 }
 
-// Rider-locked fisheye, final pass (spec cloud-pass-ride-feel R8). Barrel
-// formula ported from MengTo/Skills (MIT); mirrors barrelSample() in
-// rider.js, keep the two in sync. The source is the overscanned render
-// target, so output uv s maps to source uv (s - 0.5) / overscan + 0.5.
+// Rider-locked fisheye, final pass (spec cloud-pass-ride-feel R8). The
+// barrel shader (ported from MengTo/Skills, MIT) is LENS_PASS_FRAG, owned by
+// rider.js beside barrelSample(); this module only wires it to a quad.
 function makeLensPass() {
   const material = new THREE.ShaderMaterial({
     depthTest: false,
@@ -58,18 +57,7 @@ function makeLensPass() {
         vUv = uv;
         gl_Position = vec4(position.xy, 0.0, 1.0);
       }`,
-    fragmentShader: `
-      uniform sampler2D tSource; uniform vec2 center; uniform float curve;
-      uniform float aspect; uniform float overscan;
-      varying vec2 vUv;
-      void main() {
-        vec2 d = vUv - center;
-        float r2 = d.x * aspect * d.x * aspect + d.y * d.y;
-        vec2 s = center + d * (1.0 + curve * r2) / (1.0 + curve);
-        gl_FragColor = texture2D(tSource, (s - 0.5) / overscan + 0.5);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }`,
+    fragmentShader: LENS_PASS_FRAG,
   });
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
   quad.frustumCulled = false;
