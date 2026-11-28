@@ -30,7 +30,8 @@
   button:hover { background: rgba(52, 36, 96, 0.85); }
   #hint { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
     font-size: 12px; opacity: 0.7; background: rgba(12,10,24,0.45); padding: 6px 12px;
-    border-radius: 8px; z-index: 5; pointer-events: none; white-space: nowrap; }
+    border-radius: 8px; z-index: 5; pointer-events: none; white-space: normal;
+    width: max-content; max-width: calc(100vw - 24px); box-sizing: border-box; text-align: center; }
   .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
     background: rgba(8, 6, 18, 0.72); z-index: 10; backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px); }
@@ -88,13 +89,13 @@
 
 <div id="hud-floater" class="hidden"></div>
 
-<div id="hint">A/D or arrows to steer &middot; Q/E or click left/right half to punch &middot; P pause</div>
+<div id="hint">A/D or arrows to steer &middot; Q/E or click left/right half to punch &middot; Minus/wheel down widens fisheye, Equal/wheel up narrows, 0 resets &middot; P pause</div>
 
 <div id="overlay-start" class="overlay">
   <div class="card">
     <h1>PUNCH <span class="punch">RIDER</span></h1>
     <p>The highway never ends, and the traffic is out to get you. Cars will swerve at you. Punch them first.</p>
-    <p class="keys">Desktop: A/D or arrows to steer, Q/E or click left/right half to punch.<br>Mobile: drag to steer, tap left/right half to punch.<br>3 hits and you wipe out. Near misses pay +50.</p>
+    <p class="keys">Desktop: A/D or arrows to steer, Q/E or click left/right half to punch. Minus or wheel down widens the fisheye, Equal/plus or wheel up narrows it, 0 resets it.<br>Mobile: drag to steer, tap left/right half to punch. Lens: pinch two fingers together to widen the fisheye and apart to narrow it.<br>3 hits and you wipe out. Near misses pay +50.</p>
     <button id="btn-start">Ride</button>
   </div>
 </div>

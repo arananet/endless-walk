@@ -1,0 +1,24 @@
+{
+  "station": "reviewer-ux",
+  "verdict": "pass",
+  "compliance": {
+    "verdict": "pass",
+    "findings": [
+      "Evidence basis: the harness captured no rendered evidence (no servable configuration found). This loopback review is judged from source (index.html, README.md, src/rider.js, src/main.js, src/atmosphere.js) and the prior run evidence; no rendered output was seen for this pass.",
+      "L4 discoverability resolved (recognition over recall): the in-game hint at index.html:92 now includes 'Minus/wheel down widens fisheye, Equal/wheel up narrows, 0 resets', and the start card keys copy at index.html:98 covers the desktop lens keys plus the mobile pinch gesture ('pinch two fingers together to widen the fisheye and apart to narrow it'). The hint CSS changed from nowrap to wrapping with max-width calc(100vw - 24px), so the longer line does not overflow horizontally on narrow viewports.",
+      "L4 user control / reset resolved: Digit0 and Numpad0 set lensTarget = 0 (src/rider.js:263), gated on lensEnabled, which main.js sets only while playing (src/main.js:371). w then eases back to 0 and the direct w = 0 render path takes over. This is a documented reset affordance, shown in the hint, start card and README.md:29. No on-screen lens readout was added; the documented reset meets the loopback's 'readout or documented reset' requirement.",
+      "L4 direction copy resolved (match with the real world): README.md:29, the hint and the start card all state that Minus or wheel down widens and Equal/plus or wheel up narrows, so the spec-owned direction is no longer ambiguous.",
+      "L4 reduced motion resolved (accessibility, motion guideline): src/atmosphere.js:479-494 reads prefers-reduced-motion: reduce at startup and on change, setting streakGain to 0 in the particle shader and streakLength to 0 on the CPU side, so the always-on motion streaks turn off without a reload. The barrel lens still engages only on explicit player input, which is acceptable.",
+      "Minor, non-blocking: mobile players have no single-tap lens reset; they pinch apart to narrow back to w = 0. The always-visible #hint shows desktop key copy on touch devices (this predates the change). Neither stops a player from finishing a task.",
+      "Positives retained: modified wheel gestures (Ctrl/Cmd/Alt/Shift) stay with the browser, lens input is off outside the playing state, pinch never ends in a stray punch, and the HTML HUD composites after the distortion pass, undistorted."
+    ]
+  },
+  "quality": {
+    "verdict": "pass",
+    "findings": [
+      "Owner ruling brain/decisions/0002-owner-ruling-wo-gh-1-design-standard.md accepts this brownfield run without design/DESIGN.md, design/tokens.json or a stated quality standard. It explicitly accepts the reviewer-ux quality section as-is and says it must not stop this run again. The prior quality observations stand: the rider-locked dolly keeps the handlebars the same size while the world bends, the sky and particle highlights share one sun, and w is eased and clamped so it cannot overshoot. Under the ruling these clear the charter floor for wo-gh-1.",
+      "No reference anchors exist for this run. The comparison is against the charter floor as amended by the owner ruling."
+    ],
+    "anchor": "charter floor only"
+  }
+}

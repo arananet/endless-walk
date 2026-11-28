@@ -1,0 +1,21 @@
+{
+  "output": "runs/wo-gh-1/evidence/cloud-pass-fisheye.png",
+  "anchor_cited": "runs/wo-gh-1/evidence/cloud-pass-baseline.png",
+  "criteria_checked": [
+    "stated standard (project design system)",
+    "hierarchy and readability of play layer vs background",
+    "HUD legibility",
+    "framing vs baseline"
+  ],
+  "gaps": [
+    {
+      "criterion": "hierarchy and readability of play layer vs background",
+      "description": "Parts nearer than the handlebar anchor (arms, fists, windscreen) grow, as a dolly zoom predicts; the windscreen covers more of the road ahead at full width and the arm pivots pass behind the near plane."
+    },
+    {
+      "criterion": "stated standard (project design system)",
+      "description": "Upper sky reads warm and washed because the wide lens shows more of the lit cloud undersides; toned down once, still brighter than the w = 0 sky."
+    }
+  ],
+  "statement": "Gaps identified: w = 1: handlebar bar and grips keep their screen size and position; road edges and guardrails bend; no black or stretched corners; HUD text is straight and unchanged in position and size."
+}

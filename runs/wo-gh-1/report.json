@@ -1,0 +1,1062 @@
+{
+  "work_order_id": "wo-gh-1",
+  "pipeline": "sdlc-default",
+  "title": "Cloud Pass ride feel for Punch Rider: endless parallax vista loop, rider-locked fisheye dolly zoom, particles and shared-sun sky",
+  "kind": "feature",
+  "steps": [
+    {
+      "station": "intake",
+      "status": "executed",
+      "detail": "Executed by command; outcome: accepted",
+      "duration_ms": 9445.02,
+      "cost": null,
+      "artifacts": [
+        "runs/wo-gh-1/intake.output.md"
+      ],
+      "configured_model": "claude-opus-5-5",
+      "executed_model": "claude-opus-5-5",
+      "executor": {
+        "kind": "command",
+        "detail": "python3"
+      },
+      "measured_tokens": 4213,
+      "budget": 48000,
+      "budget_action": "sent",
+      "usage": {
+        "input_tokens": 45560,
+        "output_tokens": 793,
+        "cached_input_tokens": 32951,
+        "cache_creation_input_tokens": 12605,
+        "reasoning_tokens": 0,
+        "total_tokens": 46353,
+        "input_tokens_includes_cache": true
+      },
+      "cost_record": {
+        "measured": false,
+        "reason": "no price recorded for model 'claude-opus-5-5'"
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "succeeded",
+          "runtime": "claude",
+          "configured_model": "claude-opus-5-5",
+          "duration_ms": 9360.28,
+          "usage": {
+            "input_tokens": 45560,
+            "output_tokens": 793,
+            "cached_input_tokens": 32951,
+            "cache_creation_input_tokens": 12605,
+            "reasoning_tokens": 0,
+            "total_tokens": 46353,
+            "input_tokens_includes_cache": true
+          },
+          "runtime_cost_estimate_usd": 0.08549119999999999,
+          "turns": 2,
+          "usage_complete": true
+        }
+      ],
+      "usage_complete": true
+    },
+    {
+      "station": "spec-writer",
+      "status": "executed",
+      "detail": "Executed by command; output written to runs/wo-gh-1/spec-writer.output.md",
+      "duration_ms": 145855.786,
+      "cost": null,
+      "artifacts": [
+        "runs/wo-gh-1/spec-writer.output.md"
+      ],
+      "configured_model": "claude-opus-5-5",
+      "executed_model": "claude-opus-5-5",
+      "executor": {
+        "kind": "command",
+        "detail": "python3"
+      },
+      "measured_tokens": 6618,
+      "budget": 48000,
+      "budget_action": "sent",
+      "usage": {
+        "input_tokens": 702258,
+        "output_tokens": 15008,
+        "cached_input_tokens": 648610,
+        "cache_creation_input_tokens": 53620,
+        "reasoning_tokens": 0,
+        "total_tokens": 717266,
+        "input_tokens_includes_cache": true
+      },
+      "cost_record": {
+        "measured": false,
+        "reason": "no price recorded for model 'claude-opus-5-5'"
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "succeeded",
+          "runtime": "claude",
+          "configured_model": "claude-opus-5-5",
+          "duration_ms": 145781.461,
+          "usage": {
+            "input_tokens": 702258,
+            "output_tokens": 15008,
+            "cached_input_tokens": 648610,
+            "cache_creation_input_tokens": 53620,
+            "reasoning_tokens": 0,
+            "total_tokens": 717266,
+            "input_tokens_includes_cache": true
+          },
+          "runtime_cost_estimate_usd": 0.6980940000000001,
+          "turns": 14,
+          "usage_complete": true
+        }
+      ],
+      "usage_complete": true
+    },
+    {
+      "station": "test-writer",
+      "status": "executed",
+      "detail": "Executed by command; output written to runs/wo-gh-1/test-writer.output.md",
+      "duration_ms": 240469.845,
+      "cost": null,
+      "artifacts": [
+        "runs/wo-gh-1/test-writer.output.md"
+      ],
+      "configured_model": "claude-opus-5-5",
+      "executed_model": "claude-opus-5-5",
+      "executor": {
+        "kind": "command",
+        "detail": "python3"
+      },
+      "measured_tokens": 5924,
+      "budget": 48000,
+      "budget_action": "sent",
+      "usage": {
+        "input_tokens": 1218014,
+        "output_tokens": 25916,
+        "cached_input_tokens": 1133536,
+        "cache_creation_input_tokens": 84442,
+        "reasoning_tokens": 0,
+        "total_tokens": 1243930,
+        "input_tokens_includes_cache": true
+      },
+      "cost_record": {
+        "measured": false,
+        "reason": "no price recorded for model 'claude-opus-5-5'"
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "succeeded",
+          "runtime": "claude",
+          "configured_model": "claude-opus-5-5",
+          "duration_ms": 240323.153,
+          "usage": {
+            "input_tokens": 1218014,
+            "output_tokens": 25916,
+            "cached_input_tokens": 1133536,
+            "cache_creation_input_tokens": 84442,
+            "reasoning_tokens": 0,
+            "total_tokens": 1243930,
+            "input_tokens_includes_cache": true
+          },
+          "runtime_cost_estimate_usd": 1.1673812,
+          "turns": 20,
+          "usage_complete": true
+        }
+      ],
+      "usage_complete": true,
+      "red_check": {
+        "commands": [
+          "sh scripts/test.sh",
+          "node --check src/main.js",
+          "node --check src/road.js",
+          "node --check src/rider.js",
+          "node --check src/atmosphere.js"
+        ],
+        "exit_codes": [
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "red": true
+      }
+    },
+    {
+      "station": "builder",
+      "status": "executed",
+      "detail": "Executed by command; output written to runs/wo-gh-1/builder.output.md",
+      "duration_ms": 275294.029,
+      "cost": null,
+      "artifacts": [
+        "runs/wo-gh-1/builder.output.md"
+      ],
+      "configured_model": "claude-opus-5-5",
+      "executed_model": "claude-opus-5-5",
+      "executor": {
+        "kind": "command",
+        "detail": "python3"
+      },
+      "measured_tokens": 10798,
+      "budget": 48000,
+      "budget_action": "sent",
+      "usage": {
+        "input_tokens": 2447829,
+        "output_tokens": 20924,
+        "cached_input_tokens": 2363431,
+        "cache_creation_input_tokens": 84328,
+        "reasoning_tokens": 0,
+        "total_tokens": 2468753,
+        "input_tokens_includes_cache": true
+      },
+      "cost_record": {
+        "measured": false,
+        "reason": "no price recorded for model 'claude-opus-5-5'"
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "succeeded",
+          "runtime": "claude",
+          "configured_model": "claude-opus-5-5",
+          "duration_ms": 275139.26,
+          "usage": {
+            "input_tokens": 2447829,
+            "output_tokens": 20924,
+            "cached_input_tokens": 2363431,
+            "cache_creation_input_tokens": 84328,
+            "reasoning_tokens": 0,
+            "total_tokens": 2468753,
+            "input_tokens_includes_cache": true
+          },
+          "runtime_cost_estimate_usd": 1.3130862000000003,
+          "turns": 39,
+          "usage_complete": true
+        }
+      ],
+      "usage_complete": true
+    },
+    {
+      "station": "checks-gate",
+      "status": "passed",
+      "detail": "Gate passed: 5 checks, protected paths: pass",
+      "duration_ms": 829.352,
+      "cost": null,
+      "artifacts": [
+        "runs/wo-gh-1/checks-gate.pre-review.output.md"
+      ],
+      "configured_model": "claude-opus-5-5",
+      "executed_model": null,
+      "executor": null,
+      "measured_tokens": 0,
+      "budget": 0,
+      "budget_action": "none",
+      "phase": "pre-review",
+      "commands": [
+        "sh scripts/test.sh",
+        "node --check src/main.js",
+        "node --check src/road.js",
+        "node --check src/rider.js",
+        "node --check src/atmosphere.js"
+      ],
+      "exit_codes": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "protected_paths": [
+        "anvil.json"
+      ],
+      "protected_path_verdict": "pass",
+      "protected_path_findings": [],
+      "gate_verdict": "pass",
+      "artifact_validation": {
+        "passed": true,
+        "report": "runs/wo-gh-1/builder.output.md",
+        "observed": "present",
+        "report_source": "station",
+        "required_literals": [
+          ".openspec/specs/cloud-pass-ride-feel/spec.md",
+          ".openspec/specs/cloud-pass-ride-feel.spec.yaml",
+          "cloud-pass-ride-feel",
+          "MengTo/Skills",
+          "MIT",
+          "140",
+          "1.2",
+          "12",
+          "1 + 0.72",
+          "0.30",
+          "34",
+          "920",
+          "425",
+          "tests/cloud-pass-checks.mjs",
+          "sh scripts/test.sh",
+          "Made with ANVIL, an open source software factory.",
+          "https://anvil.arananet.net"
+        ],
+        "missing_literals": [],
+        "findings": []
+      }
+    },
+    {
+      "station": "reviewer-spec",
+      "status": "executed",
+      "detail": "Executed by command; output written to runs/wo-gh-1/reviewer-spec.output.md",
+      "duration_ms": 43730.244,
+      "cost": null,
+      "artifacts": [
+        "runs/wo-gh-1/reviewer-spec.output.md"
+      ],
+      "configured_model": "claude-opus-5-5",
+      "executed_model": "claude-opus-5-5",
+      "executor": {
+        "kind": "command",
+        "detail": "python3"
+      },
+      "measured_tokens": 4025,
+      "budget": 48000,
+      "budget_action": "sent",
+      "usage": {
+        "input_tokens": 274861,
+        "output_tokens": 4057,
+        "cached_input_tokens": 236042,
+        "cache_creation_input_tokens": 38805,
+        "reasoning_tokens": 0,
+        "total_tokens": 278918,
+        "input_tokens_includes_cache": true
+      },
+      "cost_record": {
+        "measured": false,
+        "reason": "no price recorded for model 'claude-opus-5-5'"
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "succeeded",
+          "runtime": "claude",
+          "configured_model": "claude-opus-5-5",
+          "duration_ms": 43655.392,
+          "usage": {
+            "input_tokens": 274861,
+            "output_tokens": 4057,
+            "cached_input_tokens": 236042,
+            "cache_creation_input_tokens": 38805,
+            "reasoning_tokens": 0,
+            "total_tokens": 278918,
+            "input_tokens_includes_cache": true
+          },
+          "runtime_cost_estimate_usd": 0.3224294,
+          "turns": 8,
+          "usage_complete": true
+        }
+      ],
+      "usage_complete": true
+    },
+    {
+      "station": "reviewer-security",
+      "status": "executed",
+      "detail": "Executed by command; output written to runs/wo-gh-1/reviewer-security.output.md",
+      "duration_ms": 43062.623,
+      "cost": null,
+      "artifacts": [
+        "runs/wo-gh-1/reviewer-security.output.md"
+      ],
+      "configured_model": "claude-opus-5-5",
+      "executed_model": "claude-opus-5-5",
+      "executor": {
+        "kind": "command",
+        "detail": "python3"
+      },
+      "measured_tokens": 4944,
+      "budget": 48000,
+      "budget_action": "sent",
+      "usage": {
+        "input_tokens": 252162,
+        "output_tokens": 3772,
+        "cached_input_tokens": 231872,
+        "cache_creation_input_tokens": 20272,
+        "reasoning_tokens": 0,
+        "total_tokens": 255934,
+        "input_tokens_includes_cache": true
+      },
+      "cost_record": {
+        "measured": false,
+        "reason": "no price recorded for model 'claude-opus-5-5'"
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "succeeded",
+          "runtime": "claude",
+          "configured_model": "claude-opus-5-5",
+          "duration_ms": 42988.89,
+          "usage": {
+            "input_tokens": 252162,
+            "output_tokens": 3772,
+            "cached_input_tokens": 231872,
+            "cache_creation_input_tokens": 20272,
+            "reasoning_tokens": 0,
+            "total_tokens": 255934,
+            "input_tokens_includes_cache": true
+          },
+          "runtime_cost_estimate_usd": 0.22324640000000004,
+          "turns": 9,
+          "usage_complete": true
+        }
+      ],
+      "usage_complete": true
+    },
+    {
+      "station": "reviewer-tests",
+      "status": "executed",
+      "detail": "Executed by command; output written to runs/wo-gh-1/reviewer-tests.output.md",
+      "duration_ms": 40601.286,
+      "cost": null,
+      "artifacts": [
+        "runs/wo-gh-1/reviewer-tests.output.md"
+      ],
+      "configured_model": "claude-opus-5-5",
+      "executed_model": "claude-opus-5-5",
+      "executor": {
+        "kind": "command",
+        "detail": "python3"
+      },
+      "measured_tokens": 5065,
+      "budget": 48000,
+      "budget_action": "sent",
+      "usage": {
+        "input_tokens": 211690,
+        "output_tokens": 3522,
+        "cached_input_tokens": 190540,
+        "cache_creation_input_tokens": 21136,
+        "reasoning_tokens": 0,
+        "total_tokens": 215212,
+        "input_tokens_includes_cache": true
+      },
+      "cost_record": {
+        "measured": false,
+        "reason": "no price recorded for model 'claude-opus-5-5'"
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "succeeded",
+          "runtime": "claude",
+          "configured_model": "claude-opus-5-5",
+          "duration_ms": 40526.135,
+          "usage": {
+            "input_tokens": 211690,
+            "output_tokens": 3522,
+            "cached_input_tokens": 190540,
+            "cache_creation_input_tokens": 21136,
+            "reasoning_tokens": 0,
+            "total_tokens": 215212,
+            "input_tokens_includes_cache": true
+          },
+          "runtime_cost_estimate_usd": 0.21428400000000003,
+          "turns": 7,
+          "usage_complete": true
+        }
+      ],
+      "usage_complete": true
+    },
+    {
+      "station": "reviewer-architecture",
+      "status": "executed",
+      "detail": "Executed by command; output written to runs/wo-gh-1/reviewer-architecture.output.md",
+      "duration_ms": 34891.933,
+      "cost": null,
+      "artifacts": [
+        "runs/wo-gh-1/reviewer-architecture.output.md"
+      ],
+      "configured_model": "claude-opus-5-5",
+      "executed_model": "claude-opus-5-5",
+      "executor": {
+        "kind": "command",
+        "detail": "python3"
+      },
+      "measured_tokens": 5038,
+      "budget": 48000,
+      "budget_action": "sent",
+      "usage": {
+        "input_tokens": 189573,
+        "output_tokens": 3164,
+        "cached_input_tokens": 165439,
+        "cache_creation_input_tokens": 24122,
+        "reasoning_tokens": 0,
+        "total_tokens": 192737,
+        "input_tokens_includes_cache": true
+      },
+      "cost_record": {
+        "measured": false,
+        "reason": "no price recorded for model 'claude-opus-5-5'"
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "succeeded",
+          "runtime": "claude",
+          "configured_model": "claude-opus-5-5",
+          "duration_ms": 34814.948,
+          "usage": {
+            "input_tokens": 189573,
+            "output_tokens": 3164,
+            "cached_input_tokens": 165439,
+            "cache_creation_input_tokens": 24122,
+            "reasoning_tokens": 0,
+            "total_tokens": 192737,
+            "input_tokens_includes_cache": true
+          },
+          "runtime_cost_estimate_usd": 0.2170258,
+          "turns": 6,
+          "usage_complete": true
+        }
+      ],
+      "usage_complete": true
+    },
+    {
+      "station": "reviewer-design",
+      "status": "executed",
+      "detail": "Executed by command; output written to runs/wo-gh-1/reviewer-design.output.md",
+      "duration_ms": 25493.539,
+      "cost": null,
+      "artifacts": [
+        "runs/wo-gh-1/reviewer-design.output.md"
+      ],
+      "configured_model": "claude-opus-5-5",
+      "executed_model": "claude-opus-5-5",
+      "executor": {
+        "kind": "command",
+        "detail": "python3"
+      },
+      "measured_tokens": 19228,
+      "budget": 48000,
+      "budget_action": "sent",
+      "usage": {
+        "input_tokens": 138420,
+        "output_tokens": 2598,
+        "cached_input_tokens": 103570,
+        "cache_creation_input_tokens": 34844,
+        "reasoning_tokens": 0,
+        "total_tokens": 141018,
+        "input_tokens_includes_cache": true
+      },
+      "cost_record": {
+        "measured": false,
+        "reason": "no price recorded for model 'claude-opus-5-5'"
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "succeeded",
+          "runtime": "claude",
+          "configured_model": "claude-opus-5-5",
+          "duration_ms": 25404.85,
+          "usage": {
+            "input_tokens": 138420,
+            "output_tokens": 2598,
+            "cached_input_tokens": 103570,
+            "cache_creation_input_tokens": 34844,
+            "reasoning_tokens": 0,
+            "total_tokens": 141018,
+            "input_tokens_includes_cache": true
+          },
+          "runtime_cost_estimate_usd": 0.24691799999999997,
+          "turns": 3,
+          "usage_complete": true
+        }
+      ],
+      "usage_complete": true
+    },
+    {
+      "station": "reviewer-ux",
+      "status": "executed",
+      "detail": "Executed by command; output written to runs/wo-gh-1/reviewer-ux.output.md",
+      "duration_ms": 31313.403,
+      "cost": null,
+      "artifacts": [
+        "runs/wo-gh-1/reviewer-ux.output.md"
+      ],
+      "configured_model": "claude-opus-5-5",
+      "executed_model": "claude-opus-5-5",
+      "executor": {
+        "kind": "command",
+        "detail": "python3"
+      },
+      "measured_tokens": 6651,
+      "budget": 48000,
+      "budget_action": "sent",
+      "usage": {
+        "input_tokens": 158021,
+        "output_tokens": 2804,
+        "cached_input_tokens": 135449,
+        "cache_creation_input_tokens": 22562,
+        "reasoning_tokens": 0,
+        "total_tokens": 160825,
+        "input_tokens_includes_cache": true
+      },
+      "cost_record": {
+        "measured": false,
+        "reason": "no price recorded for model 'claude-opus-5-5'"
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "succeeded",
+          "runtime": "claude",
+          "configured_model": "claude-opus-5-5",
+          "duration_ms": 31238.207,
+          "usage": {
+            "input_tokens": 158021,
+            "output_tokens": 2804,
+            "cached_input_tokens": 135449,
+            "cache_creation_input_tokens": 22562,
+            "reasoning_tokens": 0,
+            "total_tokens": 160825,
+            "input_tokens_includes_cache": true
+          },
+          "runtime_cost_estimate_usd": 0.1960198,
+          "turns": 5,
+          "usage_complete": true
+        }
+      ],
+      "usage_complete": true
+    },
+    {
+      "station": "approver",
+      "status": "completed",
+      "detail": "Approver verdict: changes_requested",
+      "duration_ms": 0.06,
+      "cost": null,
+      "artifacts": [
+        "runs/wo-gh-1/report.json"
+      ],
+      "configured_model": "claude-fable-5-2",
+      "executed_model": null,
+      "executor": null,
+      "measured_tokens": 0,
+      "budget": 0,
+      "budget_action": "none"
+    },
+    {
+      "station": "approver",
+      "status": "loopback",
+      "return_to": "builder",
+      "detail": "Loopback to builder: Checks re-run by this station: sh scripts/test.sh exits 0 with 'cloud-pass checks: 48 total, 47 passed, 0 failed, 1 skipped' and ALL CHECKS PASSED (the skip is the S2.1 base-ref compare gated on ANVIL_WORK_ORDER_ID, as the builder report states). node --check passes for src/main.js, src/road.js, src/rider.js and src/atmosphere.js.; R8/C8 one source of truth (L3, S8.4): src/rider.js exports LENS_PASS_FRAG beside barrelSample() and carries the exact line 'vec2 s = center + d * (1.0 + curve * r2) / (1.0 + curve);'. src/main.js imports LENS_PASS_FRAG and uses it as fragmentShader with no shader copy of its own. A grep of src/ finds '(1.0 + curve * r2)' only at src/rider.js:130.; R6/C6 reset (L4, S6.6): Digit0 and Numpad0 set lensTarget = 0 only while lensEnabled (src/rider.js:263). lensEnabled is driven by state === 'playing' in src/main.js:371. Minus/NumpadSubtract widen and Equal/NumpadAdd narrow through nudgeLens, which clamps to 0..1. Modified wheel events return before preventDefault. All of this matches R6.; R11/C11 particle material (L1, S11.2/S11.3): the particle ShaderMaterial sets depthTest true and depthWrite false (src/atmosphere.js:451-452). The suite reads the flags off the particle mesh's own material, and the builder reports that the in-suite mutation probes kill survivor S11.2 while sky and cloud mutations leave it unaffected.; R13/C13 reduced motion (L4, S13.3): streakLength(prevNdc, curNdc, reducedMotion) is a pure export. Atmosphere reads matchMedia('(prefers-reduced-motion: reduce)') at construction and subscribes to 'change', with an addListener fallback. setReducedMotion drives the streakGain uniform, and the vertex shader multiplies streak length by it (src/atmosphere.js:354). Pool, corridor, fades and sun highlight are untouched.; R17 and R19 copy (L4, S17.1/S19.1/S19.2): the README and index.html contain the exact direction, pinch and reset sentences. The #hint text matches the R19 string, keeps 12px and pointer-events none, and uses white-space normal with max-width calc(100vw - 24px). The start card .keys keeps the existing steer, punch, hits and near-miss copy. The Mobile line prefixes the required sentence with 'Lens: ', which still contains the required text.; R20 (L3, S20.1): brain/decisions/0001-cloud-pass-lens-and-shared-sun.md exists with Status accepted, names wo-gh-1, cites 0002 only for numbering, and has Context, Decision and Consequences sections covering lensPose, LENS_PASS_FRAG, sunState and setTimeOfDay.; R2 and R18 guardrails: git diff shows no change to src/road.js, src/physics.js, src/traffic.js, src/splats.js, src/rng.js, package.json or anvil.json. No design/ directory exists, which respects decision 0002. No U+2014 or U+2013 appears in README.md, index.html, src, tests, scripts, the decision record or either spec file.; Manual items still open, all non-blocking: C15 (S15.1) is reported NOT RUN for lack of a GPU browser, which S15.1 explicitly permits. The S14.3 splat occlusion is not shown because the splat manifest returns 404 and splats/public are outside the write set. The S11.2 draw-call +1 measurement was carried over from the prior run, not re-measured. The evidence captures are present under runs/wo-gh-1/evidence/. Spec open items 1 to 9, including the touch reset question, remain owner decisions at the human gate.; No new attack surface: the change is client-side rendering only (src/atmosphere.js, src/main.js, src/rider.js, index.html). No new endpoints, outbound network calls, storage writes, permissions, workers or dynamic code loading; package.json is unchanged, so no new npm dependency and no build step (guardrail met).; Untrusted input traced: the only new URL-derived value is the ?tod query parameter in src/main.js:34. It is allow-listed (default or sunset) and anything else is rejected, never repaired. The rejected value only reaches console.warn, never the DOM or a code sink. Low risk, no change needed.; DOM sinks: every HUD and overlay write in src/main.js uses textContent. No innerHTML, outerHTML, insertAdjacentHTML, eval, new Function or inline handler was added. The hint and start-card lens copy in index.html is static markup.; Input handling: the wheel listener in src/rider.js:253 is registered with passive false. It calls preventDefault only for unmodified wheel events and returns early for ctrl, meta, alt or shift, so browser zoom and accessibility gestures stay with the browser. Lens width is clamped to 0..1, so input cannot push the camera or shader into unbounded values. The prefers-reduced-motion handling only reads window.matchMedia.; Shader: the barrel GLSL (LENS_PASS_FRAG, now single-sourced in src/rider.js) is a compile-time constant string with numeric uniforms only. No user text is interpolated into shader source.; Test harness (tests/cloud-pass-checks.mjs): child processes use spawnSync with argument arrays, not shell strings: git show with a fixed candidate list (ANVIL_BASE_REF from CI env, origin/main, main, a fixed sha) and process.execPath for the mutation runs. Mutation copies go to fs.mkdtempSync directories and are removed in finally blocks. Dynamic import() only loads repo files under src/. Acceptable for a local or CI test.; Secrets: a pattern scan of the full diff against origin/main and of the untracked run artifacts (runs/wo-gh-1/history, transcripts, brain/decisions) found no API keys, tokens, Gateway authorization headers or private keys.; Hygiene (non-blocking): tools/__pycache__/copilot_runtime.cpython-312.pyc is a tracked binary build artifact that changed in this diff. It holds no secret, but compiled bytecode in the tree cannot be reviewed. Recommend adding __pycache__/ to .gitignore and untracking it in a later order. Not a blocker for wo-gh-1.; Checks: sh scripts/test.sh is green on this tree (cloud-pass checks 48 total, 47 passed, 0 failed, 1 skipped; no em dashes; ALL CHECKS PASSED).; Suite reproduces on the final tree: sh scripts/test.sh ends 'cloud-pass checks: 48 total, 47 passed, 0 failed, 1 skipped' then 'ok: no em dashes' and 'ALL CHECKS PASSED'; node --check passes for src/main.js, src/road.js, src/rider.js and src/atmosphere.js.; The single skip is 'S2.1 chunk generation unchanged vs base ref', gated on ANVIL_WORK_ORDER_ID=wo-gh-1 so it does not run outside this order. Rerun with ANVIL_WORK_ORDER_ID=wo-gh-1 node tests/cloud-pass-checks.mjs: 48 total, 48 passed, 0 failed, 0 skipped, so buildChunk and the road constants match the base ref.; L1 resolved: the new check 'S11.2 particle material' finds the one InstancedMesh whose count equals the pool count and asserts depthTest === true and depthWrite === false on that mesh's recorded ShaderMaterial. The old regex check, which any material could satisfy, is still there as an inspection aid. S11.3 runs real mutation probes in a child copy: setting depthWrite true or depthTest false on the particle material makes S11.2 fail; setting depthWrite true on the sky or cloud materials leaves S11.2 passing. So survivor S11.2 is now killed.; L2 resolved as far as plain node allows: 'S8.4 one barrel source' asserts that the exported LENS_PASS_FRAG contains the barrel sampling line exactly once and declares uniforms center and curve. It also asserts that main.js imports LENS_PASS_FRAG from ./rider.js, that main.js uses it as fragmentShader, and that no other src file contains the formula. The S8.4 mutation probe (1.0 + 2.0 * curve * r2) turns the suite red. The GLSL is checked by its text, not executed. That is acceptable because node has no GPU, and the JS barrelSample is checked against the same reference numbers.; Coverage note (non-blocking): the GLSL r2 expression (aspect weighting) and the overscan remap line in LENS_PASS_FRAG are not pinned by any test. Only the sampling line is. A mutation to aspect handling in the shader alone would survive. Possible follow-up: pin the r2 line text the same way as BARREL_LINE.; L4 test mapping present and passing: S6.6 checks that the lens reset (Digit0/Numpad0) eases w below LENS_EPSILON in 1.5 s and that main.js then renders directly. S13.3 checks that streak length is 0 under prefers-reduced-motion, using a controllable matchMedia including the change event. S17.1 covers the README direction copy and S19.1/S19.2 the in-game hint and start card copy; R19 covers the hint layout. S20.1 checks the decision record 0001 for L3.; Suite accounting: the diff to tests/cloud-pass-checks.mjs is 255 insertions and 3 deletions. All 3 deletions are the stub registry being extended with the RECORDING material stubs. No existing check was removed, skipped or weakened. scripts/test.sh still runs node tests/cloud-pass-checks.mjs, and its em dash scan list includes both cloud-pass-ride-feel spec files.; L3 resolved: the barrel formula now has one owning module. src/rider.js holds barrelSample() (CPU form, used by lensOverscan) and exports LENS_PASS_FRAG (GPU form); src/main.js imports LENS_PASS_FRAG and carries no barrel shader text of its own (the old inline fragmentShader and its 'keep in sync' comment are removed). JS and GLSL cannot literally share code without a build step, which the guardrails forbid, so co-location plus the S8.4 check of both forms against one reference and the S8.4 GLSL mutation probe is the right-sized single source of truth.; L3 resolved: brain/decisions/0001-cloud-pass-lens-and-shared-sun.md exists with status accepted, context, decision (a) lensPose projection shift, (b) separate lens camera and overscanned half-float MSAA target rebuilt from the saved pose, (c) sunState shared by reference, (d) sky dome moved into src/atmosphere.js, (e) one barrel source, and honest consequences for each (COCKPIT_ANCHOR x = 0 dependency, second render cost while w > 0, shared mutable state hazard for a second Atmosphere or later tests, shader edited in rider.js). Numbering matches the work order: 0001 for this record, 0002 for the owner ruling.; Boundaries hold: camera ownership stays with src/rider.js (the lens camera is rebuilt from the rider's saved pose each frame, the rider camera is never mutated, direct render below LENS_EPSILON), the reset key Digit0/Numpad0 is added beside the existing lens keys in Rider's input handler, and prefers-reduced-motion is owned by Atmosphere through one streakGain uniform with a matchMedia change listener, feature-detected so node checks run without a DOM.; Guardrails verified: no diff in src/road.js, src/traffic.js, src/physics.js or package.json; no new imports or dependencies; no build step; nothing created under design/ (decision 0002 honoured). sh scripts/test.sh run by this station: ALL CHECKS PASSED, cloud-pass checks 48 total, 47 passed, 0 failed, 1 skipped, em dash scan ok.; Nit, not blocking: Atmosphere.streakLength() and the exported streakLength() helper are not called by the render path; the shader's streakGain uniform is what applies reduced motion at runtime, so the JS helper is a test-facing mirror of the shader rule, the same CPU/GPU pattern as barrelSample. Acceptable, but the instance method could be dropped in a later change to keep the Atmosphere interface minimal.; Carried note, not blocking: decision 0001 consequence (c) names the sunState shared mutable module object as a known hazard; any future second Atmosphere or same-process test must call setTimeOfDay('default') first. This is recorded, which is what architecture requires for this order.; No design system exists for this project. The project must define design/DESIGN.md and design/tokens.json before interface output can be reviewed against design standards.; not re-executed: Agent call limit leaves no room for another attempt",
+      "reason": "Checks re-run by this station: sh scripts/test.sh exits 0 with 'cloud-pass checks: 48 total, 47 passed, 0 failed, 1 skipped' and ALL CHECKS PASSED (the skip is the S2.1 base-ref compare gated on ANVIL_WORK_ORDER_ID, as the builder report states). node --check passes for src/main.js, src/road.js, src/rider.js and src/atmosphere.js.; R8/C8 one source of truth (L3, S8.4): src/rider.js exports LENS_PASS_FRAG beside barrelSample() and carries the exact line 'vec2 s = center + d * (1.0 + curve * r2) / (1.0 + curve);'. src/main.js imports LENS_PASS_FRAG and uses it as fragmentShader with no shader copy of its own. A grep of src/ finds '(1.0 + curve * r2)' only at src/rider.js:130.; R6/C6 reset (L4, S6.6): Digit0 and Numpad0 set lensTarget = 0 only while lensEnabled (src/rider.js:263). lensEnabled is driven by state === 'playing' in src/main.js:371. Minus/NumpadSubtract widen and Equal/NumpadAdd narrow through nudgeLens, which clamps to 0..1. Modified wheel events return before preventDefault. All of this matches R6.; R11/C11 particle material (L1, S11.2/S11.3): the particle ShaderMaterial sets depthTest true and depthWrite false (src/atmosphere.js:451-452). The suite reads the flags off the particle mesh's own material, and the builder reports that the in-suite mutation probes kill survivor S11.2 while sky and cloud mutations leave it unaffected.; R13/C13 reduced motion (L4, S13.3): streakLength(prevNdc, curNdc, reducedMotion) is a pure export. Atmosphere reads matchMedia('(prefers-reduced-motion: reduce)') at construction and subscribes to 'change', with an addListener fallback. setReducedMotion drives the streakGain uniform, and the vertex shader multiplies streak length by it (src/atmosphere.js:354). Pool, corridor, fades and sun highlight are untouched.; R17 and R19 copy (L4, S17.1/S19.1/S19.2): the README and index.html contain the exact direction, pinch and reset sentences. The #hint text matches the R19 string, keeps 12px and pointer-events none, and uses white-space normal with max-width calc(100vw - 24px). The start card .keys keeps the existing steer, punch, hits and near-miss copy. The Mobile line prefixes the required sentence with 'Lens: ', which still contains the required text.; R20 (L3, S20.1): brain/decisions/0001-cloud-pass-lens-and-shared-sun.md exists with Status accepted, names wo-gh-1, cites 0002 only for numbering, and has Context, Decision and Consequences sections covering lensPose, LENS_PASS_FRAG, sunState and setTimeOfDay.; R2 and R18 guardrails: git diff shows no change to src/road.js, src/physics.js, src/traffic.js, src/splats.js, src/rng.js, package.json or anvil.json. No design/ directory exists, which respects decision 0002. No U+2014 or U+2013 appears in README.md, index.html, src, tests, scripts, the decision record or either spec file.; Manual items still open, all non-blocking: C15 (S15.1) is reported NOT RUN for lack of a GPU browser, which S15.1 explicitly permits. The S14.3 splat occlusion is not shown because the splat manifest returns 404 and splats/public are outside the write set. The S11.2 draw-call +1 measurement was carried over from the prior run, not re-measured. The evidence captures are present under runs/wo-gh-1/evidence/. Spec open items 1 to 9, including the touch reset question, remain owner decisions at the human gate.; No new attack surface: the change is client-side rendering only (src/atmosphere.js, src/main.js, src/rider.js, index.html). No new endpoints, outbound network calls, storage writes, permissions, workers or dynamic code loading; package.json is unchanged, so no new npm dependency and no build step (guardrail met).; Untrusted input traced: the only new URL-derived value is the ?tod query parameter in src/main.js:34. It is allow-listed (default or sunset) and anything else is rejected, never repaired. The rejected value only reaches console.warn, never the DOM or a code sink. Low risk, no change needed.; DOM sinks: every HUD and overlay write in src/main.js uses textContent. No innerHTML, outerHTML, insertAdjacentHTML, eval, new Function or inline handler was added. The hint and start-card lens copy in index.html is static markup.; Input handling: the wheel listener in src/rider.js:253 is registered with passive false. It calls preventDefault only for unmodified wheel events and returns early for ctrl, meta, alt or shift, so browser zoom and accessibility gestures stay with the browser. Lens width is clamped to 0..1, so input cannot push the camera or shader into unbounded values. The prefers-reduced-motion handling only reads window.matchMedia.; Shader: the barrel GLSL (LENS_PASS_FRAG, now single-sourced in src/rider.js) is a compile-time constant string with numeric uniforms only. No user text is interpolated into shader source.; Test harness (tests/cloud-pass-checks.mjs): child processes use spawnSync with argument arrays, not shell strings: git show with a fixed candidate list (ANVIL_BASE_REF from CI env, origin/main, main, a fixed sha) and process.execPath for the mutation runs. Mutation copies go to fs.mkdtempSync directories and are removed in finally blocks. Dynamic import() only loads repo files under src/. Acceptable for a local or CI test.; Secrets: a pattern scan of the full diff against origin/main and of the untracked run artifacts (runs/wo-gh-1/history, transcripts, brain/decisions) found no API keys, tokens, Gateway authorization headers or private keys.; Hygiene (non-blocking): tools/__pycache__/copilot_runtime.cpython-312.pyc is a tracked binary build artifact that changed in this diff. It holds no secret, but compiled bytecode in the tree cannot be reviewed. Recommend adding __pycache__/ to .gitignore and untracking it in a later order. Not a blocker for wo-gh-1.; Checks: sh scripts/test.sh is green on this tree (cloud-pass checks 48 total, 47 passed, 0 failed, 1 skipped; no em dashes; ALL CHECKS PASSED).; Suite reproduces on the final tree: sh scripts/test.sh ends 'cloud-pass checks: 48 total, 47 passed, 0 failed, 1 skipped' then 'ok: no em dashes' and 'ALL CHECKS PASSED'; node --check passes for src/main.js, src/road.js, src/rider.js and src/atmosphere.js.; The single skip is 'S2.1 chunk generation unchanged vs base ref', gated on ANVIL_WORK_ORDER_ID=wo-gh-1 so it does not run outside this order. Rerun with ANVIL_WORK_ORDER_ID=wo-gh-1 node tests/cloud-pass-checks.mjs: 48 total, 48 passed, 0 failed, 0 skipped, so buildChunk and the road constants match the base ref.; L1 resolved: the new check 'S11.2 particle material' finds the one InstancedMesh whose count equals the pool count and asserts depthTest === true and depthWrite === false on that mesh's recorded ShaderMaterial. The old regex check, which any material could satisfy, is still there as an inspection aid. S11.3 runs real mutation probes in a child copy: setting depthWrite true or depthTest false on the particle material makes S11.2 fail; setting depthWrite true on the sky or cloud materials leaves S11.2 passing. So survivor S11.2 is now killed.; L2 resolved as far as plain node allows: 'S8.4 one barrel source' asserts that the exported LENS_PASS_FRAG contains the barrel sampling line exactly once and declares uniforms center and curve. It also asserts that main.js imports LENS_PASS_FRAG from ./rider.js, that main.js uses it as fragmentShader, and that no other src file contains the formula. The S8.4 mutation probe (1.0 + 2.0 * curve * r2) turns the suite red. The GLSL is checked by its text, not executed. That is acceptable because node has no GPU, and the JS barrelSample is checked against the same reference numbers.; Coverage note (non-blocking): the GLSL r2 expression (aspect weighting) and the overscan remap line in LENS_PASS_FRAG are not pinned by any test. Only the sampling line is. A mutation to aspect handling in the shader alone would survive. Possible follow-up: pin the r2 line text the same way as BARREL_LINE.; L4 test mapping present and passing: S6.6 checks that the lens reset (Digit0/Numpad0) eases w below LENS_EPSILON in 1.5 s and that main.js then renders directly. S13.3 checks that streak length is 0 under prefers-reduced-motion, using a controllable matchMedia including the change event. S17.1 covers the README direction copy and S19.1/S19.2 the in-game hint and start card copy; R19 covers the hint layout. S20.1 checks the decision record 0001 for L3.; Suite accounting: the diff to tests/cloud-pass-checks.mjs is 255 insertions and 3 deletions. All 3 deletions are the stub registry being extended with the RECORDING material stubs. No existing check was removed, skipped or weakened. scripts/test.sh still runs node tests/cloud-pass-checks.mjs, and its em dash scan list includes both cloud-pass-ride-feel spec files.; L3 resolved: the barrel formula now has one owning module. src/rider.js holds barrelSample() (CPU form, used by lensOverscan) and exports LENS_PASS_FRAG (GPU form); src/main.js imports LENS_PASS_FRAG and carries no barrel shader text of its own (the old inline fragmentShader and its 'keep in sync' comment are removed). JS and GLSL cannot literally share code without a build step, which the guardrails forbid, so co-location plus the S8.4 check of both forms against one reference and the S8.4 GLSL mutation probe is the right-sized single source of truth.; L3 resolved: brain/decisions/0001-cloud-pass-lens-and-shared-sun.md exists with status accepted, context, decision (a) lensPose projection shift, (b) separate lens camera and overscanned half-float MSAA target rebuilt from the saved pose, (c) sunState shared by reference, (d) sky dome moved into src/atmosphere.js, (e) one barrel source, and honest consequences for each (COCKPIT_ANCHOR x = 0 dependency, second render cost while w > 0, shared mutable state hazard for a second Atmosphere or later tests, shader edited in rider.js). Numbering matches the work order: 0001 for this record, 0002 for the owner ruling.; Boundaries hold: camera ownership stays with src/rider.js (the lens camera is rebuilt from the rider's saved pose each frame, the rider camera is never mutated, direct render below LENS_EPSILON), the reset key Digit0/Numpad0 is added beside the existing lens keys in Rider's input handler, and prefers-reduced-motion is owned by Atmosphere through one streakGain uniform with a matchMedia change listener, feature-detected so node checks run without a DOM.; Guardrails verified: no diff in src/road.js, src/traffic.js, src/physics.js or package.json; no new imports or dependencies; no build step; nothing created under design/ (decision 0002 honoured). sh scripts/test.sh run by this station: ALL CHECKS PASSED, cloud-pass checks 48 total, 47 passed, 0 failed, 1 skipped, em dash scan ok.; Nit, not blocking: Atmosphere.streakLength() and the exported streakLength() helper are not called by the render path; the shader's streakGain uniform is what applies reduced motion at runtime, so the JS helper is a test-facing mirror of the shader rule, the same CPU/GPU pattern as barrelSample. Acceptable, but the instance method could be dropped in a later change to keep the Atmosphere interface minimal.; Carried note, not blocking: decision 0001 consequence (c) names the sunState shared mutable module object as a known hazard; any future second Atmosphere or same-process test must call setTimeOfDay('default') first. This is recorded, which is what architecture requires for this order.; No design system exists for this project. The project must define design/DESIGN.md and design/tokens.json before interface output can be reviewed against design standards.",
+      "duration_ms": 0.0,
+      "cost": null,
+      "artifacts": [],
+      "configured_model": null,
+      "executed_model": null,
+      "executor": null,
+      "not_reexecuted": "Agent call limit leaves no room for another attempt"
+    },
+    {
+      "station": "triage-human",
+      "status": "completed",
+      "detail": "Human review: required",
+      "duration_ms": 0.038,
+      "cost": null,
+      "artifacts": [],
+      "configured_model": "claude-opus-5-5",
+      "executed_model": null,
+      "executor": null,
+      "measured_tokens": 0,
+      "budget": 0,
+      "budget_action": "none"
+    },
+    {
+      "station": "deployer",
+      "status": "packet_ready",
+      "detail": "Packet written to runs/wo-gh-1/deployer.packet.md",
+      "duration_ms": 0.748,
+      "cost": null,
+      "artifacts": [
+        "runs/wo-gh-1/deployer.packet.md"
+      ],
+      "configured_model": "claude-opus-5-5",
+      "executed_model": null,
+      "executor": null,
+      "measured_tokens": 3768,
+      "budget": 48000,
+      "budget_action": "sent"
+    },
+    {
+      "station": "observer",
+      "status": "executed",
+      "detail": "Executed by command; output written to runs/wo-gh-1/observer.output.md",
+      "duration_ms": 38512.848,
+      "cost": null,
+      "artifacts": [
+        "runs/wo-gh-1/observer.output.md"
+      ],
+      "configured_model": "claude-opus-5-5",
+      "executed_model": "claude-opus-5-5",
+      "executor": {
+        "kind": "command",
+        "detail": "python3"
+      },
+      "measured_tokens": 3775,
+      "budget": 48000,
+      "budget_action": "sent",
+      "usage": {
+        "input_tokens": 177633,
+        "output_tokens": 3408,
+        "cached_input_tokens": 155820,
+        "cache_creation_input_tokens": 21801,
+        "reasoning_tokens": 0,
+        "total_tokens": 181041,
+        "input_tokens_includes_cache": true
+      },
+      "cost_record": {
+        "measured": false,
+        "reason": "no price recorded for model 'claude-opus-5-5'"
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "succeeded",
+          "runtime": "claude",
+          "configured_model": "claude-opus-5-5",
+          "duration_ms": 38438.656,
+          "usage": {
+            "input_tokens": 177633,
+            "output_tokens": 3408,
+            "cached_input_tokens": 155820,
+            "cache_creation_input_tokens": 21801,
+            "reasoning_tokens": 0,
+            "total_tokens": 181041,
+            "input_tokens_includes_cache": true
+          },
+          "runtime_cost_estimate_usd": 0.208377,
+          "turns": 6,
+          "usage_complete": true
+        }
+      ],
+      "usage_complete": true
+    }
+  ],
+  "verdict": "changes_requested",
+  "human_required": true,
+  "max_loopbacks": 2,
+  "loopbacks": 1,
+  "deployment_status": null,
+  "verify_results": [],
+  "risk_hints": [
+    "Gateway balance: Cloudflare AI Gateway Unified Billing was exhausted (HTTP 402 insufficient_balance from 2026-11-25T23:25Z) and Edu recharged it on 2026-11-27. The workflow's own Gateway smoke test step is the decisive verification and it covers both pinned Anthropic models, claude-opus-5-5 and claude-fable-5-2; if the smoke returns 402 the run stops before any station executes.",
+    "Fable routing: claude-fable-5-2 is pinned for approver and supervisor per decision 0012. The approver station is deterministic in the spine (it aggregates reviews, it is not dispatched), and the supervisor runs between runs, so no pipeline station dispatches fable through tools/dispatch_station.py, whose known-model list is claude-opus-5-5 and claude-sonnet-5-5. The gateway smoke still tests the fable route explicitly.",
+    "Station wrappers seeded by the operator at filing from the pinned factory ref 13244db35475b9a19dbd041bc69cf6487d806a45: tools/dispatch_station.py, tools/claude_station.py and tools/copilot_runtime.py (byte-identical to the pin, imports verified locally against the pinned factory). A run fired without copilot_runtime.py dies at import, as ascii-aurora did.",
+    "Camera ownership: the rider module owns FOV and camera pose for combat feel; a fisheye implementation that accumulates pose error or changes w = 0 behaviour breaks moto-punch-combat and absurd-physics-engine criteria.",
+    "Performance: absurd-physics-engine requires 60 fps with 6 tumbling cars; the particle pool caps (920 desktop, 425 smaller) and single instanced draw are spec criteria, not suggestions."
+  ],
+  "decision": {
+    "approver": {
+      "reviews_counted": [
+        {
+          "station": "reviewer-spec",
+          "verdict": "pass"
+        },
+        {
+          "station": "reviewer-security",
+          "verdict": "pass"
+        },
+        {
+          "station": "reviewer-tests",
+          "verdict": "pass"
+        },
+        {
+          "station": "reviewer-architecture",
+          "verdict": "pass"
+        },
+        {
+          "station": "reviewer-design",
+          "verdict": "changes_requested"
+        },
+        {
+          "station": "reviewer-ux",
+          "verdict": "pass"
+        }
+      ],
+      "reviews_expected": [
+        "reviewer-spec",
+        "reviewer-security",
+        "reviewer-tests",
+        "reviewer-architecture",
+        "reviewer-design",
+        "reviewer-ux"
+      ],
+      "rule": "Reviewer reviewer-design requested changes.",
+      "reviews_uncounted": []
+    },
+    "human_gate": {
+      "required": true,
+      "rule": "Verdict is changes_requested, not approved, so a human is required.",
+      "hints_matched": []
+    }
+  },
+  "warnings": [
+    "Missing design system: This pipeline includes interface-producing stations, but the project has no design/DESIGN.md. Define the design system to enable design review.",
+    "No reference anchors: This visual run has no reference anchors. The review will proceed under the charter floor alone."
+  ],
+  "astra_measured_tokens_total": 30026,
+  "base_ref": "601a3e0868e09abfeb37b69113964de700065ffa",
+  "evidence": [],
+  "cost": {
+    "total": 0,
+    "measured_steps": 0,
+    "unmeasured_steps": 11
+  },
+  "practices": {
+    "resolved": {
+      "intake": [],
+      "spec-writer": [],
+      "test-writer": [],
+      "builder": [],
+      "checks-gate": [],
+      "reviewer-spec": [],
+      "reviewer-security": [],
+      "reviewer-tests": [],
+      "reviewer-architecture": [],
+      "reviewer-design": [],
+      "reviewer-ux": [],
+      "approver": [],
+      "triage-human": [],
+      "deployer": [],
+      "observer": []
+    },
+    "excluded_topics": [],
+    "active_count": 0
+  },
+  "skills": {
+    "resolved": {
+      "intake": [],
+      "spec-writer": [
+        "architecture-fundamentals",
+        "game-design-feel",
+        "spec-writing"
+      ],
+      "test-writer": [
+        "game-engineering",
+        "test-design"
+      ],
+      "builder": [
+        "architecture-fundamentals",
+        "game-design-feel",
+        "game-engineering",
+        "image-to-code",
+        "implementation-craft",
+        "security-baseline"
+      ],
+      "checks-gate": [],
+      "reviewer-spec": [],
+      "reviewer-security": [
+        "security-baseline"
+      ],
+      "reviewer-tests": [
+        "test-design"
+      ],
+      "reviewer-architecture": [
+        "architecture-fundamentals"
+      ],
+      "reviewer-design": [
+        "explainer-video",
+        "image-to-code"
+      ],
+      "reviewer-ux": [],
+      "approver": [],
+      "triage-human": [],
+      "deployer": [],
+      "observer": []
+    },
+    "disabled": [],
+    "catalog_count": 18,
+    "signals": {
+      "surfaces": [
+        "content",
+        "ui"
+      ],
+      "product_types": [
+        "game"
+      ],
+      "kinds": [
+        "feature"
+      ]
+    }
+  },
+  "token_usage": {
+    "input_tokens": 5816021,
+    "output_tokens": 85966,
+    "cached_input_tokens": 5397260,
+    "cache_creation_input_tokens": 418537,
+    "reasoning_tokens": 0,
+    "total_tokens": 5901987,
+    "measured_calls": 11,
+    "unmeasured_calls": 0,
+    "calls": 11,
+    "retries": 0,
+    "complete": true,
+    "by_station": {
+      "intake": {
+        "calls": 1,
+        "measured_calls": 1,
+        "total_tokens": 46353
+      },
+      "spec-writer": {
+        "calls": 1,
+        "measured_calls": 1,
+        "total_tokens": 717266
+      },
+      "test-writer": {
+        "calls": 1,
+        "measured_calls": 1,
+        "total_tokens": 1243930
+      },
+      "builder": {
+        "calls": 1,
+        "measured_calls": 1,
+        "total_tokens": 2468753
+      },
+      "reviewer-spec": {
+        "calls": 1,
+        "measured_calls": 1,
+        "total_tokens": 278918
+      },
+      "reviewer-security": {
+        "calls": 1,
+        "measured_calls": 1,
+        "total_tokens": 255934
+      },
+      "reviewer-tests": {
+        "calls": 1,
+        "measured_calls": 1,
+        "total_tokens": 215212
+      },
+      "reviewer-architecture": {
+        "calls": 1,
+        "measured_calls": 1,
+        "total_tokens": 192737
+      },
+      "reviewer-design": {
+        "calls": 1,
+        "measured_calls": 1,
+        "total_tokens": 141018
+      },
+      "reviewer-ux": {
+        "calls": 1,
+        "measured_calls": 1,
+        "total_tokens": 160825
+      },
+      "observer": {
+        "calls": 1,
+        "measured_calls": 1,
+        "total_tokens": 181041
+      }
+    },
+    "by_model": {
+      "claude-opus-5-5": {
+        "calls": 11,
+        "measured_calls": 11,
+        "total_tokens": 5901987
+      }
+    }
+  },
+  "efficiency": {
+    "limits": {
+      "max_packet_tokens": 48000,
+      "max_runtime_turns": 100,
+      "tool_output_tokens": 2000,
+      "max_agent_calls": 16,
+      "max_run_tokens": 15000000,
+      "require_usage": false
+    },
+    "stopped": false
+  },
+  "run_id": "3f52030af3f64679b246422233e7dfe1",
+  "checkpoint": {
+    "last_completed_station": "observer",
+    "elapsed_ms": 930331.74,
+    "usage_so_far": {
+      "input_tokens": 5816021,
+      "output_tokens": 85966,
+      "cached_input_tokens": 5397260,
+      "cache_creation_input_tokens": 418537,
+      "reasoning_tokens": 0,
+      "total_tokens": 5901987,
+      "measured_calls": 11,
+      "unmeasured_calls": 0,
+      "calls": 11,
+      "retries": 0,
+      "complete": true,
+      "by_station": {
+        "intake": {
+          "calls": 1,
+          "measured_calls": 1,
+          "total_tokens": 46353
+        },
+        "spec-writer": {
+          "calls": 1,
+          "measured_calls": 1,
+          "total_tokens": 717266
+        },
+        "test-writer": {
+          "calls": 1,
+          "measured_calls": 1,
+          "total_tokens": 1243930
+        },
+        "builder": {
+          "calls": 1,
+          "measured_calls": 1,
+          "total_tokens": 2468753
+        },
+        "reviewer-spec": {
+          "calls": 1,
+          "measured_calls": 1,
+          "total_tokens": 278918
+        },
+        "reviewer-security": {
+          "calls": 1,
+          "measured_calls": 1,
+          "total_tokens": 255934
+        },
+        "reviewer-tests": {
+          "calls": 1,
+          "measured_calls": 1,
+          "total_tokens": 215212
+        },
+        "reviewer-architecture": {
+          "calls": 1,
+          "measured_calls": 1,
+          "total_tokens": 192737
+        },
+        "reviewer-design": {
+          "calls": 1,
+          "measured_calls": 1,
+          "total_tokens": 141018
+        },
+        "reviewer-ux": {
+          "calls": 1,
+          "measured_calls": 1,
+          "total_tokens": 160825
+        },
+        "observer": {
+          "calls": 1,
+          "measured_calls": 1,
+          "total_tokens": 181041
+        }
+      },
+      "by_model": {
+        "claude-opus-5-5": {
+          "calls": 11,
+          "measured_calls": 11,
+          "total_tokens": 5901987
+        }
+      }
+    }
+  },
+  "exit_status": "completed",
+  "termination_reason": "run completed with verdict changes_requested"
+}

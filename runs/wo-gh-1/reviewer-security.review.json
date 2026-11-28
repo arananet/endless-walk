@@ -1,0 +1,15 @@
+{
+  "station": "reviewer-security",
+  "verdict": "pass",
+  "findings": [
+    "No new attack surface: the change is client-side rendering only (src/atmosphere.js, src/main.js, src/rider.js, index.html). No new endpoints, outbound network calls, storage writes, permissions, workers or dynamic code loading; package.json is unchanged, so no new npm dependency and no build step (guardrail met).",
+    "Untrusted input traced: the only new URL-derived value is the ?tod query parameter in src/main.js:34. It is allow-listed (default or sunset) and anything else is rejected, never repaired. The rejected value only reaches console.warn, never the DOM or a code sink. Low risk, no change needed.",
+    "DOM sinks: every HUD and overlay write in src/main.js uses textContent. No innerHTML, outerHTML, insertAdjacentHTML, eval, new Function or inline handler was added. The hint and start-card lens copy in index.html is static markup.",
+    "Input handling: the wheel listener in src/rider.js:253 is registered with passive false. It calls preventDefault only for unmodified wheel events and returns early for ctrl, meta, alt or shift, so browser zoom and accessibility gestures stay with the browser. Lens width is clamped to 0..1, so input cannot push the camera or shader into unbounded values. The prefers-reduced-motion handling only reads window.matchMedia.",
+    "Shader: the barrel GLSL (LENS_PASS_FRAG, now single-sourced in src/rider.js) is a compile-time constant string with numeric uniforms only. No user text is interpolated into shader source.",
+    "Test harness (tests/cloud-pass-checks.mjs): child processes use spawnSync with argument arrays, not shell strings: git show with a fixed candidate list (ANVIL_BASE_REF from CI env, origin/main, main, a fixed sha) and process.execPath for the mutation runs. Mutation copies go to fs.mkdtempSync directories and are removed in finally blocks. Dynamic import() only loads repo files under src/. Acceptable for a local or CI test.",
+    "Secrets: a pattern scan of the full diff against origin/main and of the untracked run artifacts (runs/wo-gh-1/history, transcripts, brain/decisions) found no API keys, tokens, Gateway authorization headers or private keys.",
+    "Hygiene (non-blocking): tools/__pycache__/copilot_runtime.cpython-312.pyc is a tracked binary build artifact that changed in this diff. It holds no secret, but compiled bytecode in the tree cannot be reviewed. Recommend adding __pycache__/ to .gitignore and untracking it in a later order. Not a blocker for wo-gh-1.",
+    "Checks: sh scripts/test.sh is green on this tree (cloud-pass checks 48 total, 47 passed, 0 failed, 1 skipped; no em dashes; ALL CHECKS PASSED)."
+  ]
+}

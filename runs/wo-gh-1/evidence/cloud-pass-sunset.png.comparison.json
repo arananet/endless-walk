@@ -1,0 +1,17 @@
+{
+  "output": "runs/wo-gh-1/evidence/cloud-pass-sunset.png",
+  "anchor_cited": "runs/wo-gh-1/evidence/cloud-pass-baseline.png",
+  "criteria_checked": [
+    "stated standard (project design system)",
+    "hierarchy and readability of play layer vs background",
+    "HUD legibility",
+    "framing vs baseline"
+  ],
+  "gaps": [
+    {
+      "criterion": "stated standard (project design system)",
+      "description": "No splat landmark is visible (splats/manifest.json returns 404 under a root static server, pre-existing), so the S14.3 occlusion part is not shown in this capture."
+    }
+  ],
+  "statement": "Gaps identified: ?tod=sunset: low sun disc ahead-left behind the vista, warm sky and clouds, guardrail lit from the new sun direction, particle highlights warm toward the sun: sky, clouds, particles and light agree."
+}
